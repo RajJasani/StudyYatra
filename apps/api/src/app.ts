@@ -18,11 +18,19 @@ import { registerDefaultDenyAuthGuard } from "./plugins/authGuard.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { registerLeaderboardRoutes } from "./routes/leaderboards.js";
 import { registerProtectedRoutes } from "./routes/protected.js";
 import { registerQuizRoutes } from "./routes/quiz.js";
 import { AuthService } from "./services/authService.js";
 import { BadgeEngine } from "./services/badgeEngine.js";
 import { DailyQuizService } from "./services/dailyQuizService.js";
+import {
+  LeaderboardService,
+  RedisSortedSetStore,
+  type LeaderboardRedisStore,
+  type SortedSetEntry,
+} from "./services/leaderboardService.js";
+import { LeagueService } from "./services/leagueService.js";
 import { LoggingMailer, type Mailer } from "./services/mailer.js";
 import {
   NotificationService,
@@ -32,6 +40,7 @@ import {
 } from "./services/notificationService.js";
 import { QuestionBankService } from "./services/questionBankService.js";
 import type { RateLimitStore } from "./services/rateLimiter.js";
+import { RealtimeHub } from "./services/realtimeHub.js";
 import type { SessionStore } from "./services/sessionStore.js";
 import {
   RedisStreakCacheStore,
@@ -60,6 +69,53 @@ export interface AppServices {
   streakService: StreakService;
   badgeEngine: BadgeEngine;
   notificationService: NotificationService;
+  leagueService: LeagueService;
+  leaderboardService: LeaderboardService;
+  realtimeHub: RealtimeHub;
+}
+
+class MemorySortedSetFallback implements LeaderboardRedisStore {
+  private readonly sets = new Map<string, Map<string, number>>();
+
+  public async zadd(key: string, entries: readonly SortedSetEntry[]): Promise<void> {
+    const bucket = this.sets.get(key) ?? new Map<string, number>();
+    for (const e of entries) {
+      bucket.set(e.member, e.score);
+    }
+    this.sets.set(key, bucket);
+  }
+
+  public async zincrby(key: string, increment: number, member: string): Promise<void> {
+    const bucket = this.sets.get(key) ?? new Map<string, number>();
+    bucket.set(member, (bucket.get(member) ?? 0) + increment);
+    this.sets.set(key, bucket);
+  }
+
+  public async zrem(key: string, member: string): Promise<void> {
+    this.sets.get(key)?.delete(member);
+  }
+
+  public async zrevrangeWithScores(
+    key: string,
+    start: number,
+    stop: number,
+  ): Promise<SortedSetEntry[]> {
+    const bucket = this.sets.get(key);
+    if (!bucket) return [];
+    const sorted = Array.from(bucket.entries())
+      .map(([member, score]) => ({ member, score }))
+      .sort((a, b) => b.score - a.score || a.member.localeCompare(b.member));
+    const endIdx = stop < 0 ? sorted.length : stop + 1;
+    return sorted.slice(start, endIdx);
+  }
+
+  public async zcard(key: string): Promise<number> {
+    return this.sets.get(key)?.size ?? 0;
+  }
+
+  public async expire(): Promise<void> {
+    return;
+  }
 }
 
 class CacheBackedStreakStore implements StreakCacheStore {
@@ -187,6 +243,28 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     xpLedger,
     enableLogger ? app.log : undefined,
   );
+  const leagueService = new LeagueService(
+    prisma,
+    notificationService,
+    enableLogger ? app.log : undefined,
+  );
+  const sortedSetStore: LeaderboardRedisStore = redisClient
+    ? new RedisSortedSetStore(redisClient)
+    : new MemorySortedSetFallback();
+  const leaderboardService = new LeaderboardService(
+    prisma,
+    sortedSetStore,
+    leagueService,
+    enableLogger ? app.log : undefined,
+  );
+  const realtimeHub = new RealtimeHub(app, {
+    allowedOrigins,
+    sessions,
+    authService,
+    leaderboardService,
+    ...(redisClient ? { redisClient } : {}),
+    ...(enableLogger ? { logger: app.log } : {}),
+  });
 
   xpLedger.setOnXpAwarded(async (xpEvent) => {
     await streakService.recordQualifyingAction({
@@ -195,6 +273,12 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       occurredAt: xpEvent.occurredAt,
     });
     await badgeEngine.evaluateForXpEvent(xpEvent);
+    const { dirtyRooms } = await leaderboardService.onXpAwarded({
+      userId: xpEvent.userId,
+      amount: xpEvent.amount,
+      occurredAt: xpEvent.occurredAt,
+    });
+    realtimeHub.scheduleLeaderboardBroadcast(dirtyRooms);
   });
 
   const questionBank = new QuestionBankService(prisma);
@@ -204,7 +288,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     streakService,
     badgeEngine,
     notificationService,
+    leagueService,
+    leaderboardService,
+    realtimeHub,
   } satisfies AppServices);
+
+  app.addHook("onClose", async () => {
+    await realtimeHub.close();
+  });
 
   registerDefaultDenyAuthGuard(app, { env, sessions, authService });
 
@@ -244,6 +335,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     streakService,
     badgeEngine,
     notificationService,
+  });
+  await registerLeaderboardRoutes(app, {
+    prisma,
+    leagueService,
+    leaderboardService,
   });
 
   return app;

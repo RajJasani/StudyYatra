@@ -556,24 +556,28 @@ model League {
   tier          Int
   zoneName      String             @map("zone_name") @db.VarChar(80)
   bracketNumber Int                @map("bracket_number")
+  campusGroup   String?            @map("campus_group") @db.VarChar(64)
+  processedAt   DateTime?          @map("processed_at")
   createdAt     DateTime           @default(now()) @map("created_at")
   memberships   LeagueMembership[]
 
   @@unique([weekStart, tier, bracketNumber])
   @@index([weekStart, tier])
+  @@index([weekEnd, processedAt])
   @@map("leagues")
 }
 
 model LeagueMembership {
-  id       String          @id @default(cuid())
-  leagueId String          @map("league_id")
-  userId   String          @map("user_id")
-  weeklyXp Int             @default(0) @map("weekly_xp")
-  rank     Int?
-  movement LeagueMovement?
-  joinedAt DateTime        @default(now()) @map("joined_at")
-  league   League          @relation(fields: [leagueId], references: [id], onDelete: Cascade)
-  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String          @id @default(cuid())
+  leagueId        String          @map("league_id")
+  userId          String          @map("user_id")
+  weeklyXp        Int             @default(0) @map("weekly_xp")
+  startingTotalXp Int             @default(0) @map("starting_total_xp")
+  rank            Int?
+  movement        LeagueMovement?
+  joinedAt        DateTime        @default(now()) @map("joined_at")
+  league          League          @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([leagueId, userId])
   @@index([leagueId, weeklyXp(sort: Desc)])

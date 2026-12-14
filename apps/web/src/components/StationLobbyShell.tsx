@@ -89,6 +89,12 @@ export function StationLobbyShell(): JSX.Element {
                       Streaks &amp; Badges
                     </Link>
                     <Link
+                      href="/leaderboards"
+                      className="sy-ticket-btn bg-sy-cream px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Railway Zones
+                    </Link>
+                    <Link
                       href="/quiz/review"
                       className="sy-ticket-btn bg-sy-sky px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
                     >

@@ -48,6 +48,7 @@ async function start(): Promise<void> {
     env.REDIS_URL,
     engagementServices.streakService,
     app.log,
+    engagementServices.leagueService,
   );
 
   redis.on("error", (error: unknown) => {

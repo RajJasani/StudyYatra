@@ -535,6 +535,38 @@ export function createTestPrisma() {
       }),
       updateMany: async () => ({ count: 0 }),
     },
+    xpEvent: {
+      aggregate: async () => ({ _sum: { amount: 0 } }),
+      groupBy: async () => [],
+      findMany: async () => [],
+    },
+    league: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "lg-default",
+        processedAt: null,
+        createdAt: new Date(),
+        ...data,
+      }),
+      updateMany: async () => ({ count: 0 }),
+    },
+    leagueMembership: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "lm-default",
+        joinedAt: new Date(),
+        rank: null,
+        movement: null,
+        ...data,
+      }),
+      createMany: async () => ({ count: 0 }),
+      update: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "lm-default",
+        ...data,
+      }),
+    },
   };
 
   const prisma = {

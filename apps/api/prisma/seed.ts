@@ -4,6 +4,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { award, DEFAULT_XP_RULES } from "@studyyatra/xp-engine";
 import { config as loadDotenv } from "dotenv";
 import { loadLevelCurve } from "../src/config/levels.js";
+import { LeagueService } from "../src/services/leagueService.js";
 
 loadDotenv({ path: path.resolve(process.cwd(), "../../.env") });
 loadDotenv({ path: path.resolve(process.cwd(), ".env") });
@@ -1048,6 +1049,10 @@ async function main(): Promise<void> {
   if (existingFreezeCount === 0) {
     await prisma.freezeToken.createMany({ data: freezeData });
   }
+
+  // 12. Initial Weekly Railway Zone brackets (~20 similar-level students per zone)
+  const leagueService = new LeagueService(prisma);
+  await leagueService.runWeeklyLeagueRollover();
 }
 
 main()

@@ -182,6 +182,7 @@ function createQuizTestPrisma() {
             .reduce((s, e) => s + e.amount, 0),
         },
       }),
+      groupBy: async () => [],
       create: async ({ data }: { data: (typeof xpEvents)[number] }) => {
         const dup = xpEvents.find(
           (e) =>

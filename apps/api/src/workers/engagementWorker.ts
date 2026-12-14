@@ -1,10 +1,12 @@
 import { Queue, Worker, type Job } from "bullmq";
 import type { FastifyBaseLogger } from "fastify";
+import type { LeagueService } from "../services/leagueService.js";
 import type { StreakService } from "../services/streakService.js";
 
 export const ENGAGEMENT_QUEUE_NAME = "studyyatra-engagement";
 
-export type EngagementJobType = "RECONCILE_STREAKS" | "DISPATCH_NUDGES_REMINDERS";
+export type EngagementJobType =
+  "RECONCILE_STREAKS" | "DISPATCH_NUDGES_REMINDERS" | "WEEKLY_LEAGUE_ROLLOVER";
 
 export interface EngagementJobData {
   type: EngagementJobType;
@@ -13,9 +15,13 @@ export interface EngagementJobData {
 export async function processEngagementJob(
   streakService: StreakService,
   jobData: EngagementJobData,
+  leagueService?: LeagueService,
 ): Promise<unknown> {
   if (jobData.type === "RECONCILE_STREAKS") {
     return streakService.reconcileStreaks();
+  }
+  if (jobData.type === "WEEKLY_LEAGUE_ROLLOVER" && leagueService) {
+    return leagueService.runWeeklyLeagueRollover();
   }
   return streakService.sendScheduledRemindersAndNudges();
 }
@@ -30,6 +36,7 @@ export async function startEngagementWorkerAndSchedules(
   redisUrl: string,
   streakService: StreakService,
   logger?: FastifyBaseLogger,
+  leagueService?: LeagueService,
 ): Promise<EngagementSchedulerHandle> {
   const queue = new Queue<EngagementJobData>(ENGAGEMENT_QUEUE_NAME, {
     connection: { url: redisUrl },
@@ -42,6 +49,16 @@ export async function startEngagementWorkerAndSchedules(
     {
       name: "nightly-streak-reconcile",
       data: { type: "RECONCILE_STREAKS" },
+    },
+  );
+
+  // Monday 00:00 Asia/Kolkata (Sunday 18:30 UTC): weekly Railway Zone promotions & relegations.
+  await queue.upsertJobScheduler(
+    "weekly-league-rollover",
+    { pattern: "30 18 * * 0" },
+    {
+      name: "weekly-league-rollover",
+      data: { type: "WEEKLY_LEAGUE_ROLLOVER" },
     },
   );
 
@@ -58,7 +75,7 @@ export async function startEngagementWorkerAndSchedules(
   const worker = new Worker<EngagementJobData>(
     ENGAGEMENT_QUEUE_NAME,
     async (job: Job<EngagementJobData>) => {
-      return processEngagementJob(streakService, job.data);
+      return processEngagementJob(streakService, job.data, leagueService);
     },
     {
       connection: { url: redisUrl },

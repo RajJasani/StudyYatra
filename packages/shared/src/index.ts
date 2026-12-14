@@ -393,3 +393,101 @@ export const UpdateNotificationPrefsSchema = z.object({
 });
 
 export type UpdateNotificationPrefs = z.infer<typeof UpdateNotificationPrefsSchema>;
+
+export const RAILWAY_ZONES = [
+  {
+    tier: 1,
+    code: "SUBURBAN_LOCAL",
+    name: "Local Passenger Zone",
+    accent: "cream",
+  },
+  {
+    tier: 2,
+    code: "INTERCITY_SLEEPER",
+    name: "Intercity Express Zone",
+    accent: "sky",
+  },
+  {
+    tier: 3,
+    code: "MAIL_3AC",
+    name: "Deccan Mail Zone",
+    accent: "teal",
+  },
+  {
+    tier: 4,
+    code: "SHATABDI_2AC",
+    name: "Shatabdi Corridor Zone",
+    accent: "mango",
+  },
+  {
+    tier: 5,
+    code: "DURONTO_1AC",
+    name: "Duronto Trunk Zone",
+    accent: "saffron",
+  },
+  {
+    tier: 6,
+    code: "RAJDHANI_FLAGSHIP",
+    name: "Rajdhani Flagship Zone",
+    accent: "hibiscus",
+  },
+] as const;
+
+export const MAX_RAILWAY_ZONE_TIER = 6;
+export const MIN_RAILWAY_ZONE_TIER = 1;
+export const LEAGUE_BRACKET_TARGET_SIZE = 20;
+export const LEAGUE_PROMOTE_COUNT = 5;
+export const LEAGUE_RELEGATE_COUNT = 3;
+
+export const LeaderboardScopeSchema = z.enum([
+  "league",
+  "batch",
+  "campus",
+  "all_campus",
+  "personal_best",
+  "most_improved",
+]);
+export type LeaderboardScope = z.infer<typeof LeaderboardScopeSchema>;
+
+export const LeaderboardWindowSchema = z.enum(["weekly", "monthly"]);
+export type LeaderboardWindow = z.infer<typeof LeaderboardWindowSchema>;
+
+export const LeaderboardExportFormatSchema = z.enum(["csv", "pdf"]);
+export type LeaderboardExportFormat = z.infer<typeof LeaderboardExportFormatSchema>;
+
+export const LeaderboardQuerySchema = z.object({
+  scope: LeaderboardScopeSchema.default("league"),
+  window: LeaderboardWindowSchema.default("weekly"),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export interface LeaderboardEntryView {
+  rank: number;
+  subjectKey: string;
+  displayName: string;
+  avatarVariant: "generic-ticket" | "train-pass";
+  isAnonymous: boolean;
+  isCurrentUser: boolean;
+  score: number;
+  progressDeltaKm: number;
+  zoneTier: number | null;
+  zoneName: string | null;
+  campusCode: string | null;
+  trackLabel: "PROMOTION_ZONE" | "STEADY_CRUISE" | "CLIMBING_TRACK";
+  movement: "PROMOTED" | "STAYED" | "RELEGATED" | null;
+}
+
+export interface PersonalBestBoardView {
+  currentWeekKm: number;
+  previousWeekKm: number;
+  weeklyDeltaKm: number;
+  currentMonthKm: number;
+  bestWeekKm: number;
+  bestMonthKm: number;
+  bestSingleDayKm: number;
+  longestStreakDays: number;
+  currentStreakDays: number;
+  lifetimeKm: number;
+  optOutLeaderboard: boolean;
+  encouragementNote: string;
+}
