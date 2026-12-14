@@ -3,27 +3,29 @@
 ## Completed
 
 - Created [`/docs/PROJECT_BRIEF.md`](./PROJECT_BRIEF.md), [`/docs/DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`/docs/DECISIONS.md`](./DECISIONS.md), and [`/docs/HANDOFF.md`](./HANDOFF.md).
-- Scaffolded the `pnpm` monorepo (`apps/web`, `apps/api`, `packages/shared`, `packages/xp-engine`, `infra`), Husky pre-commit, and GitHub Actions CI.
-- Implemented the 29-model Prisma schema + PostgreSQL migrations, pure server-side XP engine (`award`), config-driven 6-tier Ticket Class curve, Redis-cached `XpRulesService`, append-only `XpLedgerService`, and idempotent 200-student seed script.
-- **End-to-End Authentication, RBAC & Onboarding (`DEC-007`):**
-  - Updated Prisma schema + migration [`20261214130000_auth_rbac`](../apps/api/prisma/migrations/20261214130000_auth_rbac/migration.sql) with `password_hash`, `email_verified_at`, `google_sub`, `onboarding_completed`, `failed_login_attempts`, `locked_until`, `FacultySection`, `EmailAllowlist`, and `AuthToken`.
-  - Built `argon2id` password hashing, single-use SHA-256 verification/reset tokens, `SmtpMailer` (`nodemailer`) + `LoggingMailer`, domain + `EmailAllowlist` enforcement, Redis `SessionStore` with rotation & full reset revocation, Redis `RateLimitStore` (`429`) & exponential backoff account lockout (`423`), CSRF protection (`sy_csrf` + `x-csrf-token`), `helmet` + CORS allowlist.
-  - Implemented default-deny RBAC middleware (`registerDefaultDenyAuthGuard`, `requireRole`, `assertFacultySectionAccess`) across `/auth/*`, `/me`, `/campuses`, `/onboarding`, `/sections/:sectionId/roster`, and `/admin/allowlist`.
-  - Built Auth.js v5 (`apps/web/src/auth.ts`) Google OAuth + HMAC-signed `/api/auth/bridge` and same-origin `/api/sy/[...path]` API proxy.
-  - Built StudyYatra-themed `/login`, `/signup`, `/forgot-password`, and `/onboarding` pages inside an animated `StationScene` (train rolling in on load via Framer Motion, respecting `prefers-reduced-motion`).
-  - Added unit, integration, and Playwright E2E tests (`apps/api/src/services/auth.test.ts`, `apps/web/src/components/StationScene.test.tsx`, `e2e/auth.spec.ts`).
+- Scaffolded the `pnpm` monorepo, 29+ model Prisma schema + migrations, pure `@studyyatra/xp-engine`, config-driven level curve, Redis-cached `XpRulesService`, append-only `XpLedgerService`, and 200-student seed script.
+- Implemented end-to-end Auth (`argon2id`, Auth.js Google OAuth bridge, verification & password reset, Redis sessions + rotation, rate limits, exponential lockout, CSRF, default-deny RBAC, faculty section scoping, `/login`, `/signup`, `/forgot-password`, `/onboarding`).
+- **Quiz System (`DEC-008`):**
+  - Updated Prisma schema + migration [`20261214132000_quiz_system`](../apps/api/prisma/migrations/20261214132000_quiz_system/migration.sql) adding multilingual explanations (`explanation_hi`, `explanation_hinglish`), AI approval audit fields (`ai_original_json`, `accepted_without_edits`, `rejection_reason`, `reviewed_at`), `question_ids_json` on `QuizAttempt`, and `RevisionItem` spaced-repetition table.
+  - Implemented CSV & JSON question bank upload with validated template (`CSV_TEMPLATE_STRING`) and atomic row-level error reporting (`QuestionBankService`).
+  - Implemented BullMQ AI question generation worker (`apps/api/src/workers/questionGenWorker.ts`) with pluggable `LlmProvider` (`OpenAiCompatibleLlmProvider` & `OllamaLlmProvider`), faculty approval queue (`APPROVE` / `EDIT_AND_APPROVE` / `REJECT`), and acceptance-without-edits rate calculation.
+  - Implemented adaptive non-punishing Daily Quiz (`DailyQuizService`: 3–5 `APPROVED` questions from taught week topics, once/day DB + service enforcement, one question at a time with zero answer/explanation leakage, atomic concurrency guard + XP engine award `15 + 5 * correct`, copy-paste & response-time anti-gaming telemetry).
+  - Implemented Wrong-Answer Review & 'Revise Later' Leitner spaced-repetition queue (`1d -> 3d -> 7d -> 14d -> 30d`).
+  - Created two 50+ question sample banks in [`/data/sample-quiz-banks/`](../data/sample-quiz-banks/python-fundamentals.json) (56 Python Fundamentals + 54 Data Structures questions with English/Hindi/Hinglish explanations) and wired them into `seed.ts`.
+  - Built StudyYatra-themed `/quiz`, `/quiz/review`, and `/faculty/questions` pages with English / Hindi / Hinglish toggle.
+  - Added integration tests in [`apps/api/src/services/quiz.test.ts`](../apps/api/src/services/quiz.test.ts).
 
 ## Decisions
 
 - **GitHub repository:** All project changes are committed and pushed to `https://github.com/RajJasani/StudyYatra` (`origin/main`).
-- **Auth & Default-Deny RBAC (`DEC-007`):** Shared Redis sessions via `httpOnly` cookies for both Email+Password and Google OAuth (Auth.js bridge), with strict `FACULTY` section scoping via `FacultySection`.
+- **Quiz, AI Queue & Anti-Leak (`DEC-008`):** Documented CSV/JSON validation, BullMQ + pluggable LLM provider, atomic final-answer concurrency lock, and Leitner spaced repetition in [`/docs/DECISIONS.md`](./DECISIONS.md).
 
 ## Open issues
 
-- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so `prisma migrate deploy` and `prisma db seed` against a live Postgres + Redis stack have not been run locally yet (unit/integration and Playwright E2E tests ran against in-memory Postgres/Redis adapters and a local OIDC test server).
-- Feature routes and dashboards (student Rail Pass XP profile, daily quiz UI/API, weekly leagues, team battles, faculty dashboard, admin XP rule UI) are next to build on top of this auth & XP engine foundation.
+- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so live BullMQ worker execution against Redis and `prisma migrate deploy` / `prisma db seed` against Postgres remain unverified locally (all API/quiz/concurrency/anti-leak tests run against in-memory Postgres/Redis test doubles, and Playwright E2E tests run against the compiled Next.js standalone server + in-memory Fastify harness).
+- Remaining core features from `PROJECT_BRIEF.md` not yet built: student Rail Pass profile & XP history UI, Streak + Chai Break freeze engine/UI, Badges & Quests engine/UI, Weekly Railway Zone leagues (~20 students + anonymous mode), Team Battles (300 simultaneous submitters < 2s), and Faculty/Admin dashboards.
 
 ## Next step
 
-1. Build the student Rail Pass profile (`/profile` + `GET /xp/me`), admin XP rule management UI/API (`GET/PATCH /admin/xp-rules`), and faculty XP voiding endpoint (`POST /faculty/xp-events/:id/void`).
-2. Implement the Daily Quiz flow (3–5 syllabus-week questions, `en`/`hi`/`hinglish`, rate limits, copy-paste & response-time anti-gaming telemetry).
+1. Build Student Rail Pass profile (`/profile`), Streaks + Chai Break freezes, and Badges/Quests progression routes & UI.
+2. Implement Weekly Railway Zone leagues (~20-student brackets with anonymous mode) and Station vs Station live team battles (Redis pub/sub + WebSocket/SSE < 2s scoreboard).

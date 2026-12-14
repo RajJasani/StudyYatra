@@ -3,9 +3,11 @@ import { Redis } from "ioredis";
 import { buildApp } from "./app.js";
 import { loadEnvOrExit } from "./config/env.js";
 import { createReadinessProbes } from "./lib/probes.js";
+import { createLlmProvider } from "./services/llmProvider.js";
 import { createMailer } from "./services/mailer.js";
 import { RedisRateLimitStore } from "./services/rateLimiter.js";
 import { RedisSessionStore } from "./services/sessionStore.js";
+import { BullMqQuestionEnqueuer, startQuestionGenWorker } from "./workers/questionGenWorker.js";
 
 async function start(): Promise<void> {
   const env = loadEnvOrExit();
@@ -20,6 +22,12 @@ async function start(): Promise<void> {
   const sessions = new RedisSessionStore(redis);
   const rateLimiter = new RedisRateLimitStore(redis);
   const mailer = createMailer(env);
+  const questionGenEnqueuer = new BullMqQuestionEnqueuer(env.REDIS_URL);
+
+  const worker =
+    env.LLM_PROVIDER === "ollama" || (env.LLM_API_KEY && env.LLM_API_KEY.trim().length > 0)
+      ? startQuestionGenWorker(prisma, env.REDIS_URL, createLlmProvider(env))
+      : null;
 
   const app = await buildApp({
     env,
@@ -27,12 +35,20 @@ async function start(): Promise<void> {
     prisma,
     sessions,
     rateLimiter,
+    redisCache: redis,
+    questionGenEnqueuer,
     mailer,
   });
 
   redis.on("error", (error: unknown) => {
     app.log.error({ err: error }, "Redis client error");
   });
+
+  if (worker) {
+    worker.on("failed", (job, error) => {
+      app.log.error({ jobId: job?.id, err: error }, "Question generation worker job failed");
+    });
+  }
 
   let shuttingDown = false;
   const shutdown = async (signal: string): Promise<void> => {
@@ -44,6 +60,10 @@ async function start(): Promise<void> {
 
     try {
       await app.close();
+      if (worker) {
+        await worker.close();
+      }
+      await questionGenEnqueuer.close();
       await redis.quit().catch(() => {
         redis.disconnect();
       });

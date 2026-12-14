@@ -1,0 +1,742 @@
+[
+  {
+    "courseCode": "DS201",
+    "weekNumber": 1,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which Big-O complexity represents constant-time access regardless of input size `n`?",
+    "options": ["O(n)", "O(log n)", "O(1)", "O(n^2)"],
+    "correctOptionIndex": 2,
+    "explanation": "`O(1)` means execution time does not grow with input size `n`.",
+    "explanationHi": "`O(1)` का अर्थ है कि समय इनपुट आकार `n` से स्वतंत्र रहता है।",
+    "explanationHinglish": "`O(1)` constant time hai — input size `n` badhne par bhi time same rehta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 1,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the tight Big-O time complexity of a nested loop `for i in range(n): for j in range(i): ...`?",
+    "options": ["O(n)", "O(n log n)", "O(n^2)", "O(2^n)"],
+    "correctOptionIndex": 2,
+    "explanation": "The inner loop runs `n(n-1)/2` times in total, which is `O(n^2)`.",
+    "explanationHi": "कुल चरण `n(n-1)/2` हैं, जो `O(n^2)` समय जटिलता देता है।",
+    "explanationHinglish": "Total operations `n(n-1)/2` hote hain, isliye tight Big-O `O(n^2)` hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 1,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which complexity grows slowest for large `n`?",
+    "options": ["O(n)", "O(log n)", "O(n log n)", "O(sqrt(n))"],
+    "correctOptionIndex": 1,
+    "explanation": "`O(log n)` grows more slowly than `sqrt(n)`, `n`, or `n log n`.",
+    "explanationHi": "बड़े `n` के लिए `O(log n)` सबसे धीमी गति से बढ़ता है।",
+    "explanationHinglish": "Bade `n` ke liye `O(log n)` sabse slow grow karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 1,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the space complexity of an iterative binary search on an array?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctOptionIndex": 0,
+    "explanation": "Iterative binary search uses only a fixed set of index pointers (`low`, `high`, `mid`), taking `O(1)` space.",
+    "explanationHi": "इटरेटिव बाइनरी सर्च केवल कुछ पॉइंटर्स का उपयोग करता है, इसलिए स्थान जटिलता `O(1)` है।",
+    "explanationHinglish": "Iterative binary search sirf 3 pointers (`low`, `high`, `mid`) use karta hai, isliye O(1) space."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 2,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is the time complexity of reading `arr[k]` in a contiguous array?",
+    "options": ["O(1)", "O(log n)", "O(k)", "O(n)"],
+    "correctOptionIndex": 0,
+    "explanation": "Arrays store elements contiguously, so `base + k * size` computes the address in `O(1)`.",
+    "explanationHi": "ऐरे में तत्व लगातार मेमोरी में होते हैं, इसलिए `arr[k]` पढ़ना `O(1)` है।",
+    "explanationHinglish": "Contiguous memory ki wajah se array indexing `O(1)` hoti hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 2,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "After precomputing a prefix sum array `pref`, how fast can you compute `sum(L..R)`?",
+    "options": ["O(R - L)", "O(log n)", "O(1)", "O(n)"],
+    "correctOptionIndex": 2,
+    "explanation": "Range sum equals `pref[R+1] - pref[L]` in `O(1)` time.",
+    "explanationHi": "प्रीफ़िक्स सम से `pref[R+1] - pref[L]` द्वारा `O(1)` में योग मिलता है।",
+    "explanationHinglish": "Prefix sum se `pref[R+1] - pref[L]` directly `O(1)` mein nikal aata hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 2,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "When solving Two-Sum on a SORTED array with `O(1)` extra space, which technique applies?",
+    "options": ["BFS", "Two pointers from both ends", "Heap sort", "Trie"],
+    "correctOptionIndex": 1,
+    "explanation": "Two pointers (`left=0`, `right=n-1`) converge in `O(n)` time and `O(1)` space.",
+    "explanationHi": "सॉर्टेड ऐरे में दोनों सिरों से टू-पॉइंटर तकनीक `O(n)` समय और `O(1)` स्थान लेती है।",
+    "explanationHinglish": "Sorted array mein left aur right two pointers `O(n)` time aur `O(1)` space mein solve karte hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 2,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the worst-case time complexity of inserting at index `0` of a dynamic array of size `n`?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+    "correctOptionIndex": 2,
+    "explanation": "All `n` existing elements must shift one position right, taking `O(n)` time.",
+    "explanationHi": "सभी `n` तत्वों को एक स्थान दाएँ खिसकाने के कारण `O(n)` समय लगता है।",
+    "explanationHinglish": "Index 0 par insert karne ke liye saare `n` elements shift karne padte hain -> `O(n)`."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 3,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is the primary advantage of the fixed-size sliding window technique?",
+    "options": [
+      "Avoids sorting",
+      "Updates the window sum in O(1) per step instead of recomputing O(k)",
+      "Works without arrays",
+      "Reduces space to zero"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Subtracting the outgoing element and adding the incoming element updates the window in `O(1)`.",
+    "explanationHi": "निकलने वाले तत्व को घटाकर और नए को जोड़कर विंडो `O(1)` में अपडेट होती है।",
+    "explanationHinglish": "Sliding window mein outgoing minus aur incoming add karke `O(1)` mein update hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 3,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "For a variable-size sliding window finding the longest substring without repeating characters, what tracks characters in the current window?",
+    "options": ["A stack", "A hash set or last-seen index map", "A max-heap", "A binary tree"],
+    "correctOptionIndex": 1,
+    "explanation": "A hash map/set checks duplicates in `O(1)` as `left` and `right` pointers advance.",
+    "explanationHi": "विंडो में डुप्लीकेट जांचने के लिए हैश सेट या मैप का उपयोग होता है।",
+    "explanationHinglish": "Current window ke characters track karne ke liye hash set ya last-seen index map use hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 3,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the overall time complexity of a standard two-pointer sliding window across an array of length `n`?",
+    "options": ["O(n)", "O(n log n)", "O(n^2)", "O(k * n)"],
+    "correctOptionIndex": 0,
+    "explanation": "Both `left` and `right` pointers move monotonically at most `n` times, giving `O(n)`.",
+    "explanationHi": "दोनों पॉइंटर अधिकतम `n` कदम चलते हैं, इसलिए कुल समय `O(n)` होता है।",
+    "explanationHinglish": "`left` aur `right` dono max `n` baar aage badhte hain, isliye total time `O(n)` hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 3,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "When can a sliding window fail to find a minimum-length subarray with sum >= K?",
+    "options": [
+      "When K is odd",
+      "When the array contains negative numbers",
+      "When all numbers are positive",
+      "When n > 100"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Negative numbers break the monotonicity of window sums when shrinking `left`.",
+    "explanationHi": "ऋणात्मक संख्याएँ होने पर विंडो का योग घटने-बढ़ने का एकदिश नियम टूट जाता है।",
+    "explanationHinglish": "Negative numbers hone par window shrink karne se sum badh bhi sakta hai, isliye monotonicity toot jaati hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 4,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What happens if a recursive function lacks a reachable base case?",
+    "options": [
+      "It returns None",
+      "It causes infinite recursion / StackOverflow (RecursionError)",
+      "It runs in O(1)",
+      "Python converts it to a loop"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Without a base case, call frames accumulate until the call stack overflows.",
+    "explanationHi": "बेस केस न होने पर कॉल स्टैक भर जाता है और `RecursionError` आता है।",
+    "explanationHinglish": "Base case na hone par call stack overflow (`RecursionError`) ho jata hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 4,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How many subsets does a set of `n` distinct elements have?",
+    "options": ["n!", "n^2", "2^n", "2n"],
+    "correctOptionIndex": 2,
+    "explanation": "Each element has 2 choices (include or exclude), yielding `2^n` subsets.",
+    "explanationHi": "हर तत्व के लिए 2 विकल्प (शामिल या बाहर) होने से कुल `2^n` उपसमुच्चय होते हैं।",
+    "explanationHinglish": "Har element ke 2 choices (pick/skip) hote hain, isliye `2^n` subsets bante hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 4,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the key idea of backtracking compared to pure brute force?",
+    "options": [
+      "Using a queue",
+      "Undoing the last choice and pruning invalid branches early",
+      "Sorting input first",
+      "Always using DP"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Backtracking explores a decision tree, prunes invalid states early, and undoes state changes on return.",
+    "explanationHi": "बैकट्रैकिंग गलत शाखाओं को पहले ही काट देता है और लौटते समय विकल्प वापस लेता है।",
+    "explanationHinglish": "Backtracking invalid branches ko prune karta hai aur return par state undo kar deta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 4,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the space complexity of recursive DFS/backtracking with maximum recursion depth `d`?",
+    "options": ["O(1)", "O(d)", "O(2^d)", "O(d^2)"],
+    "correctOptionIndex": 1,
+    "explanation": "The call stack holds at most `d` active frames at any point along a root-to-leaf path.",
+    "explanationHi": "कॉल स्टैक में किसी भी समय अधिकतम `d` फ़्रेम होते हैं, इसलिए स्थान `O(d)` है।",
+    "explanationHinglish": "Call stack mein ek path par max `d` frames hote hain, isliye O(d) space."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 5,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is the time complexity to insert a new node at the HEAD of a singly linked list?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctOptionIndex": 0,
+    "explanation": "Updating `newNode.next = head` and `head = newNode` takes `O(1)` time.",
+    "explanationHi": "हेड पॉइंटर को सीधे अपडेट करने में केवल `O(1)` समय लगता है।",
+    "explanationHinglish": "Sirf `newNode.next = head` aur `head = newNode` karna hota hai -> `O(1)`."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 5,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How does Floyd's Tortoise and Hare algorithm detect a cycle in a linked list?",
+    "options": [
+      "Using a hash set of O(n) space",
+      "Using slow (1 step) and fast (2 steps) pointers that meet if a cycle exists",
+      "Reversing the list",
+      "Counting nodes"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "If a cycle exists, the fast pointer laps and meets the slow pointer in `O(n)` time and `O(1)` space.",
+    "explanationHi": "चक्र होने पर तेज़ पॉइंटर (2 कदम) धीमे पॉइंटर (1 कदम) से `O(1)` स्थान में मिल जाता है।",
+    "explanationHinglish": "Slow (1 step) aur fast (2 steps) pointers cycle hone par zaroor milte hain, woh bhi O(1) space mein."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 5,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How can you find the middle node of a singly linked list in one pass?",
+    "options": [
+      "Count length first",
+      "Move slow by 1 and fast by 2 until fast reaches the end",
+      "Sort the nodes",
+      "Use recursion twice"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "When `fast` reaches the tail, `slow` has traveled half as far and sits at the middle.",
+    "explanationHi": "जब तेज़ पॉइंटर अंत पर पहुँचता है, धीमा पॉइंटर ठीक मध्य नोड पर होता है।",
+    "explanationHinglish": "Jab fast end par pahunchta hai, slow aadhi doori par yaani middle node par hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 5,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "Why does removing an arbitrary node in `O(1)` require a doubly linked list (given node pointer)?",
+    "options": [
+      "Doubly linked lists are sorted",
+      "It stores a `prev` pointer so `prev.next` can be updated directly",
+      "Singly linked lists cannot store ints",
+      "Memory is contiguous"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "A singly linked list node lacks a `prev` pointer, so finding the predecessor takes `O(n)` (unless copying next node, which fails for the tail).",
+    "explanationHi": "डबली लिंक्ड लिस्ट में `prev` पॉइंटर होने से पूर्ववर्ती नोड को `O(1)` में अपडेट किया जा सकता है।",
+    "explanationHinglish": "Doubly linked list mein `prev` pointer hota hai, isliye predecessor dhoondhne mein O(n) nahi lagta."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 6,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which ordering discipline does a Stack follow?",
+    "options": ["FIFO", "LIFO", "Priority order", "Random order"],
+    "correctOptionIndex": 1,
+    "explanation": "A stack follows Last-In, First-Out (LIFO).",
+    "explanationHi": "स्टैक Last-In, First-Out (LIFO) नियम का पालन करता है।",
+    "explanationHinglish": "Stack LIFO (Last-In, First-Out) follow karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 6,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which data structure is ideal for checking balanced parentheses `({[]})`?",
+    "options": ["Queue", "Stack", "Max-Heap", "Adjacency Matrix"],
+    "correctOptionIndex": 1,
+    "explanation": "Push opening brackets onto a stack and match each closing bracket against the top.",
+    "explanationHi": "कोष्ठकों का मिलान करने के लिए स्टैक सबसे उपयुक्त है।",
+    "explanationHinglish": "Opening brackets push karke closing par stack top se match karna sabse clean hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 6,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the time complexity of finding the Next Greater Element for every element using a monotonic stack?",
+    "options": ["O(n)", "O(n log n)", "O(n^2)", "O(1)"],
+    "correctOptionIndex": 0,
+    "explanation": "Each element is pushed onto and popped from the monotonic stack at most once, giving `O(n)` total time.",
+    "explanationHi": "हर तत्व स्टैक में अधिकतम एक बार जुड़ता और निकलता है, इसलिए कुल समय `O(n)` है।",
+    "explanationHinglish": "Har element stack mein max 1 baar push aur 1 baar pop hota hai -> `O(n)`."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 6,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "How can a Min-Stack support `getMin()` in `O(1)` time?",
+    "options": [
+      "Sort on every push",
+      "Store `(value, currentMin)` pairs or an auxiliary min stack",
+      "Scan the stack on getMin",
+      "Use a queue"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Tracking the running minimum at each stack depth allows `O(1)` `getMin()`, `push()`, and `pop()`.",
+    "explanationHi": "प्रत्येक स्तर पर वर्तमान न्यूनतम मान संग्रहीत करने से `getMin()` `O(1)` में मिलता है।",
+    "explanationHinglish": "Har element ke saath running min store karne se `getMin()` `O(1)` mein milta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 7,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which ordering discipline does a standard Queue follow?",
+    "options": ["LIFO", "FIFO", "Sorted", "Depth-first"],
+    "correctOptionIndex": 1,
+    "explanation": "A queue follows First-In, First-Out (FIFO).",
+    "explanationHi": "क्यू First-In, First-Out (FIFO) नियम का पालन करता है।",
+    "explanationHinglish": "Queue FIFO (First-In, First-Out) follow karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 7,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Why is `collections.deque` preferred over a Python `list` for `popleft()`?",
+    "options": [
+      "`list.pop(0)` is O(n) while `deque.popleft()` is O(1)",
+      "`deque` is immutable",
+      "`list` cannot store strings",
+      "`deque` sorts automatically"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "`list.pop(0)` shifts all remaining elements (`O(n)`), whereas `deque` uses linked blocks for `O(1)` ends.",
+    "explanationHi": "`list.pop(0)` में `O(n)` समय लगता है जबकि `deque.popleft()` `O(1)` में होता है।",
+    "explanationHinglish": "`list.pop(0)` O(n) shifting karta hai, jabki `deque.popleft()` O(1) hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 7,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which data structure solves Sliding Window Maximum in `O(n)` time?",
+    "options": ["Monotonic Deque", "Singly Linked List", "Hash Set", "BST"],
+    "correctOptionIndex": 0,
+    "explanation": "A decreasing monotonic deque keeps candidate maxima at the front in `O(n)` amortized time.",
+    "explanationHi": "मोनोटोनिक डेक `O(n)` समय में स्लाइडिंग विंडो का अधिकतम मान देता है।",
+    "explanationHinglish": "Monotonic deque front par window maximum rakhta hai aur O(n) mein solve karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 7,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "In a circular array queue of capacity `C` with `front` and `rear`, how is `rear` advanced?",
+    "options": ["rear = rear + 1", "rear = (rear + 1) % C", "rear = rear - 1", "rear = C / 2"],
+    "correctOptionIndex": 1,
+    "explanation": "Modulo arithmetic `(rear + 1) % C` wraps around cleanly to reuse freed slots.",
+    "explanationHi": "मॉड्यूलो `(rear + 1) % C` खाली स्थानों का पुनः उपयोग करने के लिए इंडेक्स को घुमाता है।",
+    "explanationHinglish": "`(rear + 1) % C` wrap-around karke circular buffer ke slots reuse karta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 8,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is a hash collision?",
+    "options": [
+      "Two identical keys",
+      "Two distinct keys mapping to the same bucket index",
+      "A table overflow crash",
+      "An O(1) lookup"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Because the key space is larger than the bucket array, different keys can hash to the same slot.",
+    "explanationHi": "जब दो अलग-अलग कुंजियाँ एक ही बकेट इंडेक्स पर मैप होती हैं, तो इसे हैश कोलिजन कहते हैं।",
+    "explanationHinglish": "Jab do alag keys same hash bucket index par map hoti hain toh collision hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 8,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How does separate chaining resolve hash collisions?",
+    "options": [
+      "Rehashing immediately on every insert",
+      "Storing a linked list or bucket collection at each slot",
+      "Dropping the second key",
+      "Using binary search"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Each bucket holds a list/chain of entries sharing that hash index.",
+    "explanationHi": "सेपरेट चेनिंग में हर बकेट पर टकराने वाले तत्वों की सूची रखी जाती है।",
+    "explanationHinglish": "Separate chaining mein har slot par colliding items ki list/chain store hoti hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 8,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What happens when a hash table's load factor `n / m` exceeds its threshold?",
+    "options": [
+      "Keys are deleted",
+      "The table resizes (rehashes) to a larger capacity",
+      "It switches to O(n^2) permanently",
+      "It freezes writes"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Rehashing into a larger bucket array restores low load factor and `O(1)` expected operations.",
+    "explanationHi": "लोड फैक्टर बढ़ने पर टेबल का आकार बढ़ाकर रीहैशिंग की जाती है।",
+    "explanationHinglish": "Load factor badhne par table resize aur rehash hoti hai taaki O(1) bana rahe."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 8,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "Which structure combines a hash map and a doubly linked list to achieve `O(1)` `get` and `put`?",
+    "options": ["Bloom Filter", "LRU Cache", "Trie", "Skip List"],
+    "correctOptionIndex": 1,
+    "explanation": "An LRU Cache uses a hash map for `O(1)` key lookup and a doubly linked list for `O(1)` recency updates.",
+    "explanationHi": "LRU कैश `O(1)` संचालन के लिए हैश मैप और डबली लिंक्ड लिस्ट का उपयोग करता है।",
+    "explanationHinglish": "LRU Cache hash map (O(1) lookup) + doubly linked list (O(1) eviction) se banta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 9,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which binary tree traversal visits Left -> Root -> Right?",
+    "options": ["Preorder", "Inorder", "Postorder", "Level-order"],
+    "correctOptionIndex": 1,
+    "explanation": "Inorder traversal visits the left subtree, then the root, then the right subtree.",
+    "explanationHi": "इनऑर्डर ट्रैवर्सल बाएँ -> रूट -> दाएँ क्रम में चलता है।",
+    "explanationHinglish": "Inorder traversal Left -> Root -> Right order mein visit karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 9,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which traversal visits a tree level by level from top to bottom?",
+    "options": ["DFS Preorder", "DFS Postorder", "BFS Level-order using a Queue", "Inorder"],
+    "correctOptionIndex": 2,
+    "explanation": "Breadth-First Search with a queue visits nodes one depth level at a time.",
+    "explanationHi": "क्यू का उपयोग कर BFS स्तर-दर-स्तर ट्रैवर्सल करता है।",
+    "explanationHinglish": "Queue ke saath BFS level-by-level traversal karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 9,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How many nodes can a binary tree of height `h` (root at height 0) have at most?",
+    "options": ["2^h", "2^(h+1) - 1", "2h + 1", "h^2"],
+    "correctOptionIndex": 1,
+    "explanation": "A perfect binary tree of height `h` has `1 + 2 + ... + 2^h = 2^(h+1) - 1` nodes.",
+    "explanationHi": "ऊँचाई `h` वाले पूर्ण बाइनरी ट्री में अधिकतम `2^(h+1) - 1` नोड हो सकते हैं।",
+    "explanationHinglish": "Height `h` (root=0) par max `2^(h+1) - 1` nodes hote hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 9,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the time complexity of finding the Lowest Common Ancestor (LCA) of two nodes in a general binary tree of `n` nodes?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+    "correctOptionIndex": 2,
+    "explanation": "In an unsorted general binary tree, DFS visits up to all `n` nodes in `O(n)` time.",
+    "explanationHi": "सामान्य बाइनरी ट्री में LCA खोजने में अधिकतम `O(n)` समय लगता है।",
+    "explanationHinglish": "General binary tree mein DFS se LCA nikalne mein O(n) lagta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 10,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What order does an Inorder traversal of a valid Binary Search Tree (BST) produce?",
+    "options": ["Random order", "Sorted ascending order", "Sorted descending order", "Level order"],
+    "correctOptionIndex": 1,
+    "explanation": "Because `left < root < right` at every node, inorder traversal outputs keys in ascending sorted order.",
+    "explanationHi": "BST का इनऑर्डर ट्रैवर्सल कुंजियों को बढ़ते क्रम में देता है।",
+    "explanationHinglish": "BST ka inorder traversal hamesha ascending sorted order deta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 10,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the time complexity of extracting the minimum element from a binary Min-Heap of `n` elements?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctOptionIndex": 1,
+    "explanation": "Peeking the root is `O(1)`, while removing it and sifting down takes `O(log n)`.",
+    "explanationHi": "मिन-हीप से न्यूनतम तत्व निकालने (extractMin) में `O(log n)` समय लगता है।",
+    "explanationHinglish": "Min-Heap se root peek O(1) hai par pop karke heapify-down karne mein O(log n) lagta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 10,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which heap strategy finds the K-th largest element in a stream in `O(n log K)` time?",
+    "options": ["A Min-Heap of size K", "Sorting after every item", "A Linked List", "A Stack"],
+    "correctOptionIndex": 0,
+    "explanation": "Maintaining a Min-Heap of the top `K` elements keeps the K-th largest right at the root.",
+    "explanationHi": "`K` आकार का मिन-हीप शीर्ष `K` तत्वों को रखता है, जिससे रूट पर K-वाँ सबसे बड़ा तत्व मिलता है।",
+    "explanationHinglish": "Size `K` ka Min-Heap top K elements rakhta hai, isliye root hi K-th largest hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 10,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the time complexity of building a binary heap bottom-up from an unsorted array of `n` elements (`heapify`)?",
+    "options": ["O(n)", "O(n log n)", "O(log n)", "O(n^2)"],
+    "correctOptionIndex": 0,
+    "explanation": "Bottom-up `heapify` does most work near the leaves, summing to `O(n)` total work.",
+    "explanationHi": "बॉटम-अप `heapify` की कुल समय जटिलता `O(n)` होती है।",
+    "explanationHinglish": "Bottom-up `heapify` `O(n)` time mein heap bana deta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 11,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which graph traversal guarantees the shortest path (fewest edges) in an unweighted graph?",
+    "options": ["DFS", "BFS", "Topological Sort", "Prim's Algorithm"],
+    "correctOptionIndex": 1,
+    "explanation": "BFS explores vertices in increasing distance from the source, guaranteeing minimum hops.",
+    "explanationHi": "बिना भार वाले ग्राफ़ में BFS सबसे कम किनारों वाला पथ खोजता है।",
+    "explanationHinglish": "Unweighted graph mein BFS shortest path (minimum edges) guarantee karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 11,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How much space does an Adjacency List take for a graph with `V` vertices and `E` edges?",
+    "options": ["O(V^2)", "O(V + E)", "O(E^2)", "O(V * E)"],
+    "correctOptionIndex": 1,
+    "explanation": "An adjacency list stores one entry per vertex plus each edge, taking `O(V + E)` space.",
+    "explanationHi": "एडजेसेंसी लिस्ट केवल मौजूद किनारों को रखती है, इसलिए स्थान `O(V + E)` है।",
+    "explanationHinglish": "Adjacency list sirf existing edges store karti hai -> `O(V + E)` space."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 11,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which type of graph has a valid Topological Ordering?",
+    "options": [
+      "Any undirected graph",
+      "A Directed Acyclic Graph (DAG)",
+      "A complete cyclic graph",
+      "A bipartite graph with cycles"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Only Directed Acyclic Graphs (DAGs) can be ordered so every edge `u -> v` has `u` before `v`.",
+    "explanationHi": "टोपोलॉजिकल सॉर्ट केवल Directed Acyclic Graph (DAG) में संभव है।",
+    "explanationHinglish": "Topological ordering sirf Directed Acyclic Graph (DAG) mein possible hoti hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 11,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the time complexity of BFS/DFS on an adjacency list representation?",
+    "options": ["O(V^2)", "O(V + E)", "O(E log V)", "O(V * E)"],
+    "correctOptionIndex": 1,
+    "explanation": "Each vertex and edge is visited at most a constant number of times: `O(V + E)`.",
+    "explanationHi": "हर शीर्ष और किनारे की जाँच सीमित बार होती है, अतः समय `O(V + E)` है।",
+    "explanationHinglish": "Adjacency list par har vertex aur edge ek baar visit hota hai -> `O(V + E)`."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 12,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What are the two core properties that indicate a problem fits Dynamic Programming?",
+    "options": [
+      "Sorting and Hashing",
+      "Overlapping subproblems and optimal substructure",
+      "Recursion without base cases",
+      "Greedy choice only"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "DP caches solutions to overlapping subproblems when optimal solutions compose from subproblems.",
+    "explanationHi": "ओवरलैपिंग सबप्रॉब्लम्स और ऑप्टिमल सबस्ट्रक्चर DP की दो मुख्य पहचान हैं।",
+    "explanationHinglish": "Overlapping subproblems aur optimal substructure DP ke do core signs hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 12,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Why does Dijkstra's algorithm fail on graphs with negative edge weights?",
+    "options": [
+      "Priority queues cannot store negatives",
+      "Once a node is popped as settled, a later negative edge could lower its distance",
+      "It only works on trees",
+      "It requires O(V^3) time"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Dijkstra assumes distances never decrease after a vertex is finalized, which negative edges violate.",
+    "explanationHi": "ऋणात्मक भार होने पर किसी तय नोड की दूरी बाद में फिर कम हो सकती है।",
+    "explanationHinglish": "Negative edge ke karan finalized node ki distance baad mein aur kam ho sakti hai, jo Dijkstra assume nahi karta."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 12,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How does memoization differ from tabulation in Dynamic Programming?",
+    "options": [
+      "Memoization is top-down recursion with caching; tabulation is bottom-up iteration",
+      "Tabulation cannot solve knapsack",
+      "Memoization uses O(1) space",
+      "They are unrelated"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Memoization caches recursive subcalls top-down; tabulation fills a DP table iteratively bottom-up.",
+    "explanationHi": "मेमोइज़ेशन टॉप-डाउन रिकर्शन है और टैबुलेशन बॉटम-अप इटरेशन।",
+    "explanationHinglish": "Memoization top-down recursion + cache hai, jabki tabulation bottom-up iterative table fill karta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 12,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the time complexity of Dijkstra's algorithm with a binary min-heap on `(V, E)`?",
+    "options": ["O(V + E)", "O((V + E) log V)", "O(V^3)", "O(E^2)"],
+    "correctOptionIndex": 1,
+    "explanation": "Each vertex extraction and edge relaxation heap push costs `O(log V)`, totaling `O((V + E) log V)`.",
+    "explanationHi": "मिन-हीप के साथ डिजक्स्ट्रा की समय जटिलता `O((V + E) log V)` होती है।",
+    "explanationHinglish": "Binary min-heap ke saath Dijkstra `O((V + E) log V)` time leta hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 12,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "Which shortest-path algorithm handles negative edge weights and detects negative cycles?",
+    "options": ["Dijkstra", "Bellman-Ford", "BFS", "Kruskal"],
+    "correctOptionIndex": 1,
+    "explanation": "Bellman-Ford relaxes all `E` edges `V-1` times and detects negative cycles on the `V`-th pass.",
+    "explanationHi": "बेलमैन-फोर्ड ऋणात्मक भार वाले किनारों और नेगेटिव साइकिल दोनों को संभालता है।",
+    "explanationHinglish": "Bellman-Ford negative weights handle karta hai aur V-th pass mein negative cycle detect karta hai."
+  },
+
+  {
+    "courseCode": "DS201",
+    "weekNumber": 1,
+    "difficulty": "EASY",
+    "language": "hinglish",
+    "prompt": "Linear search mein worst-case time complexity kya hoti hai?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+    "correctOptionIndex": 2,
+    "explanation": "In the worst case, linear search inspects every element once: `O(n)`.",
+    "explanationHi": "सबसे खराब स्थिति में लीनियर सर्च सभी `n` तत्व देखता है: `O(n)`।",
+    "explanationHinglish": "Worst case mein target last mein ya absent hota hai, isliye `O(n)`."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 5,
+    "difficulty": "EASY",
+    "language": "hinglish",
+    "prompt": "Singly linked list ke last node ka `next` pointer kis par point karta hai?",
+    "options": ["Head par", "Null / None par", "Khud par", "Middle par"],
+    "correctOptionIndex": 1,
+    "explanation": "The tail of a singly linked list terminates with `null` / `None`.",
+    "explanationHi": "सिंगली लिंक्ड लिस्ट के अंतिम नोड का `next` पॉइंटर `None` होता है।",
+    "explanationHinglish": "Tail node ka `next` `null`/`None` hota hai."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 6,
+    "difficulty": "MEDIUM",
+    "language": "hi",
+    "prompt": "रिकर्सन के दौरान फ़ंक्शन कॉल फ्रेम किस डेटा स्ट्रक्चर में संग्रहीत होते हैं?",
+    "options": ["क्यू (Queue)", "स्टैक (Stack)", "हीप (Heap)", "ग्राफ़ (Graph)"],
+    "correctOptionIndex": 1,
+    "explanation": "Function calls are pushed and popped in LIFO order on the call stack.",
+    "explanationHi": "फ़ंक्शन कॉल LIFO क्रम में कॉल स्टैक में रखे जाते हैं।",
+    "explanationHinglish": "Function call frames LIFO order mein Call Stack par store hote hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 9,
+    "difficulty": "MEDIUM",
+    "language": "hinglish",
+    "prompt": "Binary tree mein jis node ke koi children nahi hote, use kya kehte hain?",
+    "options": ["Root", "Leaf node", "Internal node", "Bridge"],
+    "correctOptionIndex": 1,
+    "explanation": "A node with zero children is called a leaf node.",
+    "explanationHi": "बिना किसी चाइल्ड नोड वाले नोड को लीफ़ नोड कहते हैं।",
+    "explanationHinglish": "Jis node ke 0 children hote hain use leaf node kehte hain."
+  },
+  {
+    "courseCode": "DS201",
+    "weekNumber": 10,
+    "difficulty": "EASY",
+    "language": "hi",
+    "prompt": "बाइनरी सर्च ट्री (BST) के बाएँ सबट्री में सभी मान रूट से कैसे होते हैं?",
+    "options": ["बड़े", "छोटे", "बराबर", "यादृच्छिक"],
+    "correctOptionIndex": 1,
+    "explanation": "In a BST, all keys in the left subtree are smaller than the root key.",
+    "explanationHi": "BST में बाएँ सबट्री के सभी मान रूट से छोटे होते हैं।",
+    "explanationHinglish": "BST mein left subtree ke saare values root se chhote hote hain."
+  }
+]

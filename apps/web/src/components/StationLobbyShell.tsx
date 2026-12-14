@@ -75,13 +75,35 @@ export function StationLobbyShell(): JSX.Element {
                       </span>
                     ) : null}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    className="sy-ticket-btn bg-white px-4 py-1.5 font-display text-xs font-extrabold text-sy-ink"
-                  >
-                    Sign Out
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href="/quiz"
+                      className="sy-ticket-btn bg-sy-mango px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Daily Quiz
+                    </Link>
+                    <Link
+                      href="/quiz/review"
+                      className="sy-ticket-btn bg-sy-sky px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Revise Later
+                    </Link>
+                    {user.role === "FACULTY" || user.role === "ADMIN" ? (
+                      <Link
+                        href="/faculty/questions"
+                        className="sy-ticket-btn bg-sy-teal px-3 py-1.5 font-display text-xs font-extrabold text-white"
+                      >
+                        Question Bank
+                      </Link>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="sy-ticket-btn bg-white px-4 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
                 </>
               ) : (
                 <>

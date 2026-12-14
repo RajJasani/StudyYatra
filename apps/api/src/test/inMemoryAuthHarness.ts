@@ -24,6 +24,12 @@ export const TEST_ENV: AppEnv = {
   LOCKOUT_MAX_SEC: 900,
   SMTP_PORT: 587,
   SMTP_FROM: "StudyYatra <no-reply@studyyatra.in>",
+  LLM_PROVIDER: "hosted",
+  LLM_API_URL: "https://api.openai.com/v1/chat/completions",
+  LLM_MODEL: "gpt-4o-mini",
+  OLLAMA_BASE_URL: "http://127.0.0.1:11434",
+  OLLAMA_MODEL: "llama3.1:8b",
+  CURRENT_SYLLABUS_WEEK: 1,
 };
 
 export class InMemorySessionStore implements SessionStore {

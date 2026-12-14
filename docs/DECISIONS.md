@@ -79,3 +79,12 @@
   - **Domain & Allowlist Gate:** Self-signup and Google OAuth restrict accounts to `ALLOWED_SIGNUP_DOMAINS` (env) plus the admin-managed `email_allowlist` table.
   - **Stateless Security Controls:** Redis-backed opaque `httpOnly` `sy_session` cookies with session rotation (`POST /auth/rotate`, login, onboarding) and full session revocation on password reset; CSRF protection (`sy_csrf` + `x-csrf-token` on all mutating requests); Redis login rate limiting (`429` + `Retry-After`) and exponential account lockout (`423` + `Retry-After`); `@fastify/helmet` headers and strict `CORS_ORIGIN` allowlist.
   - **Default-Deny RBAC:** Global `onRequest` hook rejects unauthenticated requests (`401`) for all non-public routes; `requireRole` enforces `STUDENT`/`FACULTY`/`ADMIN`; `FacultySection` restricts `FACULTY` to assigned sections only (`403` otherwise).
+
+### DEC-008: Quiz System, BullMQ AI Generation & Spaced Repetition
+
+- **Status:** Accepted
+- **Summary:**
+  - **Faculty Question Banks:** CSV and JSON uploads validate every row atomically with Zod and return row-level error reports (`rowNumber`, `field`, `message`). Sample banks of 56 Python Fundamentals and 54 Data Structures approved questions live in `/data/sample-quiz-banks/`.
+  - **AI Syllabus Worker:** BullMQ (`studyyatra-question-generation`) dispatches jobs to a pluggable `LlmProvider` (`OpenAiCompatibleLlmProvider` or `OllamaLlmProvider`). Generated drafts carry `ai_original_json` so faculty review (`APPROVE`, `EDIT_AND_APPROVE`, `REJECT`) accurately tracks the acceptance-without-edits rate. Only `APPROVED` questions are ever served.
+  - **Daily Quiz & Concurrency:** `POST /quiz/daily/start` selects 3–5 `APPROVED` syllabus-week questions using a supportive adaptive accuracy mix and persists `question_ids_json` on `QuizAttempt` (`UNIQUE (user_id, quiz_date)`). Questions are served one at a time with `correctOptionIndex` and `explanation*` stripped until answered. Final completion uses an atomic `updateMany(..., completedAt: null)` guard + `XpLedgerService` ledger idempotency so concurrent final submissions award `15 + 5 * correctCount` at most once per day.
+  - **Learning First Review:** Wrong answers and manual bookmarks feed `RevisionItem` with Leitner spaced-repetition intervals (`1d -> 3d -> 7d -> 14d -> 30d`) and English/Hindi/Hinglish explanations.

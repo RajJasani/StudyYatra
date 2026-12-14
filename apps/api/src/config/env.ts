@@ -40,6 +40,13 @@ export const EnvSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default("StudyYatra <no-reply@studyyatra.in>"),
+  LLM_PROVIDER: z.enum(["hosted", "ollama"]).default("hosted"),
+  LLM_API_URL: z.string().url().default("https://api.openai.com/v1/chat/completions"),
+  LLM_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().min(1).default("gpt-4o-mini"),
+  OLLAMA_BASE_URL: z.string().url().default("http://127.0.0.1:11434"),
+  OLLAMA_MODEL: z.string().min(1).default("llama3.1:8b"),
+  CURRENT_SYLLABUS_WEEK: z.coerce.number().int().min(1).max(12).default(1),
   LEVEL_CURVE_JSON: z.string().optional(),
 });
 

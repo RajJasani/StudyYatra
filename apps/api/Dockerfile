@@ -33,6 +33,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages/shared ./packages/shared
 COPY --from=builder /app/packages/xp-engine ./packages/xp-engine
 COPY --from=builder /app/apps/api ./apps/api
+COPY data ./data
 
 EXPOSE 4000
 

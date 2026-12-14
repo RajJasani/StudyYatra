@@ -1,0 +1,750 @@
+[
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is the output of `7 // 2` in Python 3?",
+    "options": ["3.5", "3", "4", "TypeError"],
+    "correctOptionIndex": 1,
+    "explanation": "The `//` operator performs floor division, returning integer `3`.",
+    "explanationHi": "`//` ऑपरेटर फ्लोर डिवीज़न करता है और पूर्णांक `3` देता है।",
+    "explanationHinglish": "`//` operator floor division karta hai aur integer `3` return karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which built-in function returns the data type of a variable `x`?",
+    "options": ["typeof(x)", "type(x)", "datatype(x)", "kind(x)"],
+    "correctOptionIndex": 1,
+    "explanation": "`type(x)` returns the class object representing the runtime type of `x`.",
+    "explanationHi": "`type(x)` वेरिएबल `x` का डेटा प्रकार लौटाता है।",
+    "explanationHinglish": "`type(x)` variable `x` ka runtime data type return karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What does `2 ** 3 ** 2` evaluate to in Python?",
+    "options": ["64", "512", "36", "SyntaxError"],
+    "correctOptionIndex": 1,
+    "explanation": "Exponentiation `**` is right-associative, so `2 ** (3 ** 2) = 2 ** 9 = 512`.",
+    "explanationHi": "घातांक ऑपरेटर `**` दाएँ से बाएँ जुड़ता है, इसलिए `2 ** (3 ** 2) = 512` होता है।",
+    "explanationHinglish": "`**` right-associative hota hai, isliye pehle `3 ** 2 = 9`, phir `2 ** 9 = 512`."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which literal creates a `float` in Python?",
+    "options": ["42", "42.0", "'42.0'", "True"],
+    "correctOptionIndex": 1,
+    "explanation": "A numeric literal with a decimal point such as `42.0` is a `float`.",
+    "explanationHi": "दशमलव बिंदु वाली संख्या `42.0` एक `float` होती है।",
+    "explanationHinglish": "Decimal point hone ki wajah se `42.0` ek `float` literal hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is `bool('False')` in Python?",
+    "options": ["False", "True", "None", "ValueError"],
+    "correctOptionIndex": 1,
+    "explanation": "Any non-empty string, including `'False'`, is truthy in Python.",
+    "explanationHi": "कोई भी गैर-खाली स्ट्रिंग, जिसमें `'False'` भी शामिल है, सत्य (`True`) मानी जाती है।",
+    "explanationHinglish": "Koi bhi non-empty string Python mein truthy hoti hai, isliye `bool('False')` `True` hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which keyword checks an additional condition after `if` fails?",
+    "options": ["elseif", "elif", "else if", "when"],
+    "correctOptionIndex": 1,
+    "explanation": "Python uses `elif` for chained conditional branches.",
+    "explanationHi": "पायथन में श्रृंखलाबद्ध शर्तों के लिए `elif` कीवर्ड का उपयोग होता है।",
+    "explanationHinglish": "Python mein `if` ke baad next condition ke liye `elif` use hota hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which operator checks identity (same object in memory) rather than value equality?",
+    "options": ["==", "===", "is", "equals"],
+    "correctOptionIndex": 2,
+    "explanation": "`is` compares object identity (`id(a) == id(b)`), whereas `==` compares values.",
+    "explanationHi": "`is` ऑब्जेक्ट की मेमोरी पहचान जांचता है, जबकि `==` मान की तुलना करता है।",
+    "explanationHinglish": "`is` memory identity check karta hai, jabki `==` value equality."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the result of `None == False`?",
+    "options": ["True", "False", "None", "TypeError"],
+    "correctOptionIndex": 1,
+    "explanation": "`None` is only equal to `None`, never to `False` or `0`.",
+    "explanationHi": "`None` केवल `None` के बराबर होता है, `False` या `0` के नहीं।",
+    "explanationHinglish": "`None` sirf `None` ke equal hota hai, `False` ya `0` ke nahi."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What does `5 < 10 < 3` evaluate to in Python?",
+    "options": ["True", "False", "TypeError", "1"],
+    "correctOptionIndex": 1,
+    "explanation": "Chained comparisons mean `(5 < 10) and (10 < 3)`, which is `False`.",
+    "explanationHi": "श्रृंखलाबद्ध तुलना `(5 < 10) and (10 < 3)` के बराबर है, जो `False` है।",
+    "explanationHinglish": "Chained comparison ka matlab `(5 < 10) and (10 < 3)` hota hai, jo `False` hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What does `0 or 'Rail' and 'Express'` return?",
+    "options": ["0", "'Rail'", "'Express'", "True"],
+    "correctOptionIndex": 2,
+    "explanation": "`and` has higher precedence than `or`; `'Rail' and 'Express'` yields `'Express'`, then `0 or 'Express'` yields `'Express'`.",
+    "explanationHi": "`and` की प्राथमिकता `or` से अधिक है; `'Rail' and 'Express'` से `'Express'` मिलता है।",
+    "explanationHinglish": "`and` ki precedence `or` se zyada hai, toh pehle `'Express'` milega aur `0 or 'Express'` se `'Express'`."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 3,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What sequence does `list(range(2, 8, 2))` produce?",
+    "options": ["[2, 4, 6, 8]", "[2, 4, 6]", "[2, 3, 4, 5, 6, 7]", "[4, 6, 8]"],
+    "correctOptionIndex": 1,
+    "explanation": "`range(start, stop, step)` excludes `stop`, so it yields `2, 4, 6`.",
+    "explanationHi": "`range` में अंतिम मान शामिल नहीं होता, इसलिए `[2, 4, 6]` बनता है।",
+    "explanationHinglish": "`range` mein `stop` exclude hota hai, isliye `[2, 4, 6]` milega."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 3,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which statement exits the innermost loop immediately?",
+    "options": ["continue", "pass", "break", "return"],
+    "correctOptionIndex": 2,
+    "explanation": "`break` terminates the innermost enclosing `for` or `while` loop.",
+    "explanationHi": "`break` सबसे भीतरी लूप को तुरंत समाप्त कर देता है।",
+    "explanationHinglish": "`break` current loop ko turant exit kar deta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 3,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "When does an `else` clause attached to a `for` loop execute?",
+    "options": [
+      "Always after the loop",
+      "Only if `break` was NOT hit",
+      "Only when the loop hits `break`",
+      "Only if the iterable is empty"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "A `for ... else` block runs only if the loop completes normally without hitting `break`.",
+    "explanationHi": "`for ... else` ब्लॉक तभी चलता है जब लूप बिना `break` के पूरा हो जाए।",
+    "explanationHinglish": "`for ... else` tabhi chalta hai jab loop bina `break` ke complete ho."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 3,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which built-in pairs each item in an iterable with its zero-based index?",
+    "options": ["zip()", "enumerate()", "items()", "index()"],
+    "correctOptionIndex": 1,
+    "explanation": "`enumerate(seq)` yields `(index, value)` tuples cleanly.",
+    "explanationHi": "`enumerate(seq)` हर तत्व के साथ उसका इंडेक्स जोड़ी के रूप में देता है।",
+    "explanationHinglish": "`enumerate(seq)` har element ke saath uska index `(index, value)` deta hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 4,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does a Python function return if it reaches the end without a `return` statement?",
+    "options": ["0", "False", "None", "UndefinedError"],
+    "correctOptionIndex": 2,
+    "explanation": "Functions without an explicit `return` value implicitly return `None`.",
+    "explanationHi": "यदि `return` न हो, तो पायथन फ़ंक्शन स्वतः `None` लौटाता है।",
+    "explanationHinglish": "Agar explicit `return` na ho toh Python function `None` return karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 4,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What does `*args` collect inside a function signature `def f(*args):`?",
+    "options": [
+      "A list of keyword args",
+      "A tuple of extra positional args",
+      "A dict of positional args",
+      "A set of args"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "`*args` packs any extra positional arguments into a `tuple`.",
+    "explanationHi": "`*args` अतिरिक्त पोज़िशनल आर्ग्यूमेंट्स को एक `tuple` में इकट्ठा करता है।",
+    "explanationHinglish": "`*args` extra positional arguments ko ek `tuple` mein pack karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 4,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "Why is `def add_item(x, bucket=[]):` considered a bug-prone pattern?",
+    "options": [
+      "Lists cannot be defaults",
+      "Default list is created once and shared across calls",
+      "It raises SyntaxError",
+      "It copies the list on every call"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Default arguments are evaluated once at function definition time, so mutating `bucket` persists across calls. Use `bucket=None`.",
+    "explanationHi": "डिफ़ॉल्ट लिस्ट फ़ंक्शन परिभाषा के समय एक बार बनती है और सभी कॉल में साझा होती है।",
+    "explanationHinglish": "Mutable default list ek hi baar banti hai aur har call mein share hoti hai; `None` use karna chahiye."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 4,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which keyword lets an inner function rebind a variable from its enclosing function scope?",
+    "options": ["global", "nonlocal", "outer", "enclosing"],
+    "correctOptionIndex": 1,
+    "explanation": "`nonlocal` binds a name to the nearest enclosing non-global function scope.",
+    "explanationHi": "`nonlocal` बाहरी फ़ंक्शन स्कोप के वेरिएबल को बदलने की अनुमति देता है।",
+    "explanationHinglish": "`nonlocal` enclosing function ke variable ko rebind karne deta hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 5,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which collection in Python is immutable after creation?",
+    "options": ["list", "dict", "tuple", "set"],
+    "correctOptionIndex": 2,
+    "explanation": "A `tuple` cannot have elements reassigned, appended, or removed in place.",
+    "explanationHi": "`tuple` अपरिवर्तनीय (immutable) होता है।",
+    "explanationHinglish": "`tuple` immutable hota hai, creation ke baad change nahi hota."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 5,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does `[10, 20, 30, 40][1:3]` return?",
+    "options": ["[10, 20]", "[20, 30]", "[20, 30, 40]", "[30, 40]"],
+    "correctOptionIndex": 1,
+    "explanation": "Slicing includes start index `1` (`20`) and stops before index `3` (`40`).",
+    "explanationHi": "स्लाइसिंग इंडेक्स `1` से शुरू होकर `3` से पहले रुकती है, इसलिए `[20, 30]`।",
+    "explanationHinglish": "Slice `[1:3]` index 1 aur 2 leta hai, 3 exclude hota hai -> `[20, 30]`."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 5,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How do you create a single-element tuple containing `5`?",
+    "options": ["(5)", "(5,)", "[5]", "tuple(5)"],
+    "correctOptionIndex": 1,
+    "explanation": "A trailing comma `(5,)` is required; `(5)` is just the integer `5`.",
+    "explanationHi": "एक तत्व का टपल बनाने के लिए अल्पविराम `(5,)` आवश्यक है।",
+    "explanationHinglish": "Single-element tuple ke liye trailing comma `(5,)` zaroori hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 5,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the difference between `a.sort()` and `sorted(a)` on a list `a`?",
+    "options": [
+      "No difference",
+      "`a.sort()` mutates `a` and returns `None`; `sorted(a)` returns a new list",
+      "`sorted(a)` mutates `a` in place",
+      "`a.sort()` works on tuples"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "`list.sort()` sorts in place and returns `None`; `sorted()` accepts any iterable and returns a new sorted list.",
+    "explanationHi": "`a.sort()` लिस्ट को उसी स्थान पर बदलकर `None` देता है, जबकि `sorted(a)` नई लिस्ट लौटाता है।",
+    "explanationHinglish": "`a.sort()` in-place sort karke `None` return karta hai, `sorted(a)` nayi list deta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 5,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What does `[1, 2, 3][::-1]` evaluate to?",
+    "options": ["[1, 2, 3]", "[3, 2, 1]", "[3]", "IndexError"],
+    "correctOptionIndex": 1,
+    "explanation": "A step of `-1` reverses the sequence into `[3, 2, 1]`.",
+    "explanationHi": "`-1` स्टेप अनुक्रम को उल्टा कर `[3, 2, 1]` बना देता है।",
+    "explanationHinglish": "Step `-1` list ko reverse karke `[3, 2, 1]` bana deta hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 6,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which literal creates an empty `set` in Python?",
+    "options": ["{}", "set()", "[]", "()"],
+    "correctOptionIndex": 1,
+    "explanation": "`{}` creates an empty `dict`; `set()` must be used for an empty set.",
+    "explanationHi": "`{}` खाली डिक्शनरी बनाता है; खाली सेट के लिए `set()` लिखते हैं।",
+    "explanationHinglish": "`{}` empty dict banata hai, empty set ke liye `set()` likhna padta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 6,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does `d.get('route', 'General')` return if `'route'` is absent from dict `d`?",
+    "options": ["KeyError", "None", "'General'", "False"],
+    "correctOptionIndex": 2,
+    "explanation": "`dict.get(key, default)` safely returns the fallback value `'General'` without raising `KeyError`.",
+    "explanationHi": "कुंजी न मिलने पर `d.get` डिफ़ॉल्ट मान `'General'` लौटाता है।",
+    "explanationHinglish": "Key missing hone par `d.get` default value `'General'` return karta hai, `KeyError` nahi deta."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 6,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which type CANNOT be used as a Python dictionary key?",
+    "options": ["str", "tuple of ints", "list", "int"],
+    "correctOptionIndex": 2,
+    "explanation": "Dictionary keys must be hashable and immutable; `list` is unhashable.",
+    "explanationHi": "डिक्शनरी कुंजी हैशेबल होनी चाहिए; `list` परिवर्तनशील होने से कुंजी नहीं बन सकती।",
+    "explanationHinglish": "Dict key hashable honi chahiye; `list` mutable hai isliye key nahi ban sakti."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 6,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the result of `{1, 2, 3} & {2, 3, 4}`?",
+    "options": ["{1, 2, 3, 4}", "{2, 3}", "{1, 4}", "{1}"],
+    "correctOptionIndex": 1,
+    "explanation": "The `&` operator computes set intersection: `{2, 3}`.",
+    "explanationHi": "`&` ऑपरेटर दो सेट का इंटरसेक्शन `{2, 3}` देता है।",
+    "explanationHinglish": "`&` operator sets ka intersection `{2, 3}` return karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 6,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the average time complexity of checking `k in my_dict` in Python?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctOptionIndex": 0,
+    "explanation": "Python dicts use hash tables, giving O(1) average-case key lookup.",
+    "explanationHi": "पायथन डिक्शनरी हैश टेबल का उपयोग करती है, जिससे औसतन O(1) समय में खोज होती है।",
+    "explanationHinglish": "Python dict hash table use karti hai, isliye lookup average O(1) hota hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 7,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does `'study yatra'.title()` return?",
+    "options": ["'Study yatra'", "'Study Yatra'", "'STUDY YATRA'", "'studyyatra'"],
+    "correctOptionIndex": 1,
+    "explanation": "`.title()` capitalizes the first character of every word.",
+    "explanationHi": "`.title()` हर शब्द के पहले अक्षर को बड़ा कर देता है।",
+    "explanationHinglish": "`.title()` har word ka first letter capital kar deta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 7,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which expression joins `['BLR', 'PUN', 'JPR']` into `'BLR-PUN-JPR'`?",
+    "options": [
+      "['BLR','PUN','JPR'].join('-')",
+      "'-'.join(['BLR','PUN','JPR'])",
+      "join('-', ['BLR','PUN','JPR'])",
+      "concat('-')"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "`separator.join(iterable)` joins strings using `separator`.",
+    "explanationHi": "`'-'.join(...)` सूची की स्ट्रिंग्स को `'-'` से जोड़ता है।",
+    "explanationHinglish": "Python mein `'-'.join(list)` syntax use hota hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 7,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What happens if you execute `s = 'train'; s[0] = 'T'`?",
+    "options": [
+      "s becomes 'Train'",
+      "TypeError: 'str' object does not support item assignment",
+      "IndexError",
+      "s becomes 'T'"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Python strings are immutable, so item assignment raises `TypeError`.",
+    "explanationHi": "पायथन में स्ट्रिंग अपरिवर्तनीय होती है, इसलिए बदलाव करने पर `TypeError` आता है।",
+    "explanationHinglish": "Python strings immutable hain, isliye `s[0] = 'T'` par `TypeError` aata hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 7,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What does `f'{42:04d}'` produce?",
+    "options": ["'42'", "'0042'", "'4200'", "'42.00'"],
+    "correctOptionIndex": 1,
+    "explanation": "`:04d` zero-pads an integer to width 4, giving `'0042'`.",
+    "explanationHi": "`:04d` संख्या के आगे शून्य लगाकर 4 अंकों की `'0042'` स्ट्रिंग बनाता है।",
+    "explanationHinglish": "`:04d` number ko 4 digits mein zero-pad karke `'0042'` banata hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 8,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Why is `with open('data.csv', 'r') as f:` preferred over `f = open(...)`?",
+    "options": [
+      "It reads faster",
+      "It automatically closes the file even if an exception occurs",
+      "It writes changes automatically",
+      "It skips blank lines"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "The `with` context manager guarantees `f.close()` is called on block exit.",
+    "explanationHi": "`with` ब्लॉक समाप्त होने पर फ़ाइल को स्वतः सुरक्षित रूप से बंद कर देता है।",
+    "explanationHinglish": "`with` context manager error aane par bhi file ko automatically close kar deta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 8,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which file mode opens a file for writing and truncates any existing content?",
+    "options": ["'r'", "'a'", "'w'", "'x'"],
+    "correctOptionIndex": 2,
+    "explanation": "`'w'` opens for writing and overwrites/truncates existing files; `'a'` appends.",
+    "explanationHi": "`'w'` मोड पुरानी सामग्री मिटाकर नए सिरे से लिखता है।",
+    "explanationHinglish": "`'w'` mode purana content truncate karke nayi file write karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 8,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which standard-library module parses CSV files safely including quoted commas?",
+    "options": ["json", "csv", "os", "re"],
+    "correctOptionIndex": 1,
+    "explanation": "Python's built-in `csv` module handles quoting, escaping, and `DictReader`.",
+    "explanationHi": "`csv` मॉड्यूल उद्धरण चिह्नों और कॉमा वाले CSV डेटा को सही से पढ़ता है।",
+    "explanationHinglish": "`csv` module quoted commas aur `DictReader` ko cleanly handle karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 8,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What does `json.loads(text)` return compared to `json.load(file_obj)`?",
+    "options": [
+      "`loads` parses a JSON string; `load` reads from a file-like object",
+      "They are identical",
+      "`loads` writes JSON",
+      "`load` returns raw bytes"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "`json.loads` deserializes a `str`, whereas `json.load` reads directly from a stream.",
+    "explanationHi": "`json.loads` स्ट्रिंग से और `json.load` फ़ाइल ऑब्जेक्ट से JSON पढ़ता है।",
+    "explanationHinglish": "`loads` (load string) string parse karta hai aur `load` file stream se read karta hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 9,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What is the conventional name of the initializer method in a Python class?",
+    "options": ["__new__", "__init__", "__start__", "constructor"],
+    "correctOptionIndex": 1,
+    "explanation": "`__init__(self, ...)` initializes newly created instance attributes.",
+    "explanationHi": "क्लास ऑब्जेक्ट के गुण सेट करने के लिए `__init__` मेथड उपयोग होता है।",
+    "explanationHinglish": "Python class mein instance initialize karne ke liye `__init__` use hota hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 9,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does the `self` parameter represent inside an instance method?",
+    "options": [
+      "The class itself",
+      "The current instance of the class",
+      "The parent module",
+      "A global variable"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "`self` refers to the specific object instance on which the method was called.",
+    "explanationHi": "`self` उस वर्तमान ऑब्जेक्ट इंस्टेंस को दर्शाता है जिस पर मेथड कॉल हुआ है।",
+    "explanationHinglish": "`self` current object instance ko refer karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 9,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which dunder method controls the human-readable string output of `print(obj)`?",
+    "options": ["__str__", "__len__", "__eq__", "__call__"],
+    "correctOptionIndex": 0,
+    "explanation": "`print(obj)` invokes `str(obj)`, which calls `obj.__str__()` if defined.",
+    "explanationHi": "`print(obj)` मानव-पठनीय आउटपुट के लिए `__str__` को कॉल करता है।",
+    "explanationHinglish": "`print(obj)` readable string dikhane ke liye `__str__` call karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 9,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "How does `super().__init__()` help in subclassing?",
+    "options": [
+      "Deletes parent attributes",
+      "Calls the parent class initializer following MRO",
+      "Creates a static method",
+      "Prevents inheritance"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "`super()` delegates method resolution cleanly along the class Method Resolution Order (MRO).",
+    "explanationHi": "`super()` MRO के अनुसार पैरेंट क्लास के इनिशियलाइज़र को कॉल करता है।",
+    "explanationHinglish": "`super()` MRO ke hisaab se parent class ke `__init__` ko call karta hai."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 10,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which block in `try / except / finally` ALWAYS executes whether an error occurred or not?",
+    "options": ["try", "except", "else", "finally"],
+    "correctOptionIndex": 3,
+    "explanation": "The `finally` block always runs for cleanup regardless of exceptions.",
+    "explanationHi": "`finally` ब्लॉक हर स्थिति में चलता है, चाहे त्रुटि आए या न आए।",
+    "explanationHinglish": "`finally` block hamesha execute hota hai, error aaye ya na aaye."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 10,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which exception is raised by `int('abc')`?",
+    "options": ["TypeError", "ValueError", "KeyError", "NameError"],
+    "correctOptionIndex": 1,
+    "explanation": "The argument has the right type (`str`) but an invalid value, so `ValueError` is raised.",
+    "explanationHi": "स्ट्रिंग का मान पूर्णांक में बदलने योग्य न होने पर `ValueError` आता है।",
+    "explanationHinglish": "Type sahi (`str`) hai par value invalid hai, isliye `ValueError` raise hota hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 10,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Why is a bare `except:` discouraged compared to `except ValueError:`?",
+    "options": [
+      "It is slower",
+      "It catches system exits and keyboard interrupts, masking real bugs",
+      "It fails in Python 3",
+      "It cannot log errors"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Catching `BaseException` via bare `except:` swallows `KeyboardInterrupt` and hides unexpected bugs.",
+    "explanationHi": "बिना प्रकार के `except:` से `KeyboardInterrupt` और अनपेक्षित बग छिप जाते हैं।",
+    "explanationHinglish": "Bare `except:` `KeyboardInterrupt` ko bhi pakad leta hai aur real bugs chhupa deta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 10,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What is the base class that custom user-defined exceptions should inherit from?",
+    "options": ["BaseError", "Exception", "ObjectError", "RuntimeWarning"],
+    "correctOptionIndex": 1,
+    "explanation": "Custom application exceptions should inherit from `Exception`, not `BaseException`.",
+    "explanationHi": "कस्टम अपवादों को `Exception` क्लास से इनहेरिट करना चाहिए।",
+    "explanationHinglish": "Custom exceptions ko `Exception` class se inherit karna chahiye."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 11,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "Which file inside a directory traditionally marks it as an importable Python package?",
+    "options": ["package.json", "__init__.py", "main.py", "setup.cfg"],
+    "correctOptionIndex": 1,
+    "explanation": "`__init__.py` initializes a regular Python package directory.",
+    "explanationHi": "`__init__.py` फ़ाइल फ़ोल्डर को पायथन पैकेज बनाती है।",
+    "explanationHinglish": "`__init__.py` directory ko regular Python package banata hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 11,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What is the value of `__name__` inside a script when run directly via `python app.py`?",
+    "options": ["'app'", "'__main__'", "'root'", "None"],
+    "correctOptionIndex": 1,
+    "explanation": "When executed as the entry script, `__name__` is set to `'__main__'`.",
+    "explanationHi": "सीधे चलाए जाने पर स्क्रिप्ट के भीतर `__name__` का मान `'__main__'` होता है।",
+    "explanationHinglish": "Direct run karne par `__name__` ki value `'__main__'` hoti hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 11,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "Which standard-library module provides `Counter` and `defaultdict`?",
+    "options": ["itertools", "collections", "functools", "math"],
+    "correctOptionIndex": 1,
+    "explanation": "`collections` includes specialized containers like `Counter`, `deque`, and `defaultdict`.",
+    "explanationHi": "`collections` मॉड्यूल में `Counter` और `defaultdict` उपलब्ध हैं।",
+    "explanationHinglish": "`Counter` aur `defaultdict` `collections` module mein milte hain."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 11,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "Why should projects use a `venv` virtual environment?",
+    "options": [
+      "To run Python without an interpreter",
+      "To isolate package dependencies per project",
+      "To compile Python to C",
+      "To bypass syntax checks"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Virtual environments prevent version conflicts between different projects' dependencies.",
+    "explanationHi": "वर्चुअल एनवायरनमेंट हर प्रोजेक्ट की लाइब्रेरी को अलग और सुरक्षित रखता है।",
+    "explanationHinglish": "`venv` har project ki dependencies ko isolate rakhta hai taaki version conflict na ho."
+  },
+
+  {
+    "courseCode": "PY101",
+    "weekNumber": 12,
+    "difficulty": "EASY",
+    "language": "en",
+    "prompt": "What does `[x * x for x in range(4)]` evaluate to?",
+    "options": ["[1, 4, 9, 16]", "[0, 1, 4, 9]", "[0, 1, 4, 9, 16]", "(0, 1, 4, 9)"],
+    "correctOptionIndex": 1,
+    "explanation": "`range(4)` yields `0, 1, 2, 3`, whose squares are `[0, 1, 4, 9]`.",
+    "explanationHi": "`range(4)` से `0, 1, 2, 3` मिलते हैं जिनके वर्ग `[0, 1, 4, 9]` हैं।",
+    "explanationHinglish": "`range(4)` `0..3` deta hai, jiske squares `[0, 1, 4, 9]` honge."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 12,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "How does `(x * 2 for x in range(1000000))` differ from `[x * 2 for x in range(1000000)]`?",
+    "options": [
+      "It returns a tuple",
+      "It is a lazy generator expression using O(1) memory",
+      "It raises MemoryError",
+      "It sorts automatically"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Parentheses create a generator expression that computes items lazily one at a time.",
+    "explanationHi": "गोल कोष्ठक जनरेटर एक्सप्रेशन बनाते हैं जो बिना पूरी लिस्ट बनाए एक-एक मान देते हैं।",
+    "explanationHinglish": "Generator expression lazy hota hai aur ek baar mein sirf ek item compute karke O(1) memory leta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 12,
+    "difficulty": "MEDIUM",
+    "language": "en",
+    "prompt": "What keyword inside a function turns it into a generator?",
+    "options": ["return", "yield", "emit", "next"],
+    "correctOptionIndex": 1,
+    "explanation": "`yield` pauses function execution and emits a value lazily on each `next()` call.",
+    "explanationHi": "`yield` कीवर्ड फ़ंक्शन को जनरेटर में बदलता है।",
+    "explanationHinglish": "`yield` keyword function ko generator bana deta hai jo values lazily emit karta hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 12,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What does `any([False, 0, '', 'OK'])` return?",
+    "options": ["False", "'OK'", "True", "None"],
+    "correctOptionIndex": 2,
+    "explanation": "`any()` returns `True` if at least one element in the iterable is truthy.",
+    "explanationHi": "यदि किसी भी एक तत्व का मान सत्य हो, तो `any()` `True` लौटाता है।",
+    "explanationHinglish": "`any()` `True` return karta hai agar iterable mein kam se kam ek element truthy ho."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 12,
+    "difficulty": "HARD",
+    "language": "en",
+    "prompt": "What does `{k: v for k, v in [('a', 1), ('b', 2)]}` create?",
+    "options": ["A set of tuples", "A dict `{'a': 1, 'b': 2}`", "A list of dicts", "SyntaxError"],
+    "correctOptionIndex": 1,
+    "explanation": "This dictionary comprehension builds `{'a': 1, 'b': 2}`.",
+    "explanationHi": "यह डिक्शनरी कॉम्प्रिहेंशन `{'a': 1, 'b': 2}` बनाता है।",
+    "explanationHinglish": "Ye dict comprehension hai jo `{'a': 1, 'b': 2}` banata hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 1,
+    "difficulty": "EASY",
+    "language": "hinglish",
+    "prompt": "Python mein `10 % 3` ka remainder kya hoga?",
+    "options": ["3", "1", "0", "3.33"],
+    "correctOptionIndex": 1,
+    "explanation": "Modulo `%` returns the remainder of `10 / 3`, which is `1`.",
+    "explanationHi": "`%` ऑपरेटर भागफल का शेषफल `1` देता है।",
+    "explanationHinglish": "`%` modulo operator remainder deta hai, `10 % 3` ka answer `1` hai."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 2,
+    "difficulty": "EASY",
+    "language": "hinglish",
+    "prompt": "Agar `x = 15` hai, toh `x > 10 and x < 20` ka output kya hoga?",
+    "options": ["False", "True", "15", "None"],
+    "correctOptionIndex": 1,
+    "explanation": "Both `15 > 10` and `15 < 20` are true, so `and` evaluates to `True`.",
+    "explanationHi": "दोनों शर्तें सत्य होने के कारण `True` मिलता है।",
+    "explanationHinglish": "Dono conditions true hain, isliye `and` se `True` milega."
+  },
+  {
+    "courseCode": "PY101",
+    "weekNumber": 3,
+    "difficulty": "MEDIUM",
+    "language": "hi",
+    "prompt": "लूप में वर्तमान इटरेशन को छोड़कर अगले इटरेशन पर जाने के लिए कौन-सा कीवर्ड है?",
+    "options": ["break", "continue", "skip", "pass"],
+    "correctOptionIndex": 1,
+    "explanation": "`continue` skips the rest of the current loop body and starts the next iteration.",
+    "explanationHi": "`continue` वर्तमान चरण का शेष कोड छोड़कर अगले चरण पर जाता है।",
+    "explanationHinglish": "`continue` current iteration skip karke next iteration par le jata hai."
+  }
+]

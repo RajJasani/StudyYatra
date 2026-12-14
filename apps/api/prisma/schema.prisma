@@ -153,6 +153,7 @@ model User {
   questionsReviewed   Question[]         @relation("QuestionReviewer")
   quizAttempts        QuizAttempt[]
   quizAnswers         QuizAnswer[]
+  revisionItems       RevisionItem[]
   xpEvents            XpEvent[]          @relation("StudentXpEvents")
   voidedXpEvents      XpEvent[]          @relation("FacultyXpVoider")
   updatedXpRules      XpRule[]           @relation("AdminXpRuleUpdater")
@@ -317,46 +318,74 @@ model CodingSubmission {
 }
 
 model Question {
-  id                 String           @id @default(cuid())
-  topicId            String           @map("topic_id")
-  difficulty         Difficulty       @default(MEDIUM)
-  language           QuestionLanguage @default(en)
-  prompt             String           @db.Text
-  optionsJson        Json             @map("options_json")
-  correctOptionIndex Int              @map("correct_option_index")
-  explanation        String           @db.Text
-  status             QuestionStatus   @default(DRAFT)
-  source             QuestionSource   @default(MANUAL)
-  createdById        String?          @map("created_by_id")
-  reviewedById       String?          @map("reviewed_by_id")
-  createdAt          DateTime         @default(now()) @map("created_at")
-  updatedAt          DateTime         @updatedAt @map("updated_at")
-  topic              Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
-  createdBy          User?            @relation("QuestionCreator", fields: [createdById], references: [id])
-  reviewedBy         User?            @relation("QuestionReviewer", fields: [reviewedById], references: [id])
-  quizAnswers        QuizAnswer[]
+  id                   String           @id @default(cuid())
+  topicId              String           @map("topic_id")
+  difficulty           Difficulty       @default(MEDIUM)
+  language             QuestionLanguage @default(en)
+  prompt               String           @db.Text
+  optionsJson          Json             @map("options_json")
+  correctOptionIndex   Int              @map("correct_option_index")
+  explanation          String           @db.Text
+  explanationHi        String?          @map("explanation_hi") @db.Text
+  explanationHinglish  String?          @map("explanation_hinglish") @db.Text
+  status               QuestionStatus   @default(DRAFT)
+  source               QuestionSource   @default(MANUAL)
+  aiOriginalJson       Json?            @map("ai_original_json")
+  acceptedWithoutEdits Boolean?         @map("accepted_without_edits")
+  rejectionReason      String?          @map("rejection_reason") @db.Text
+  reviewedAt           DateTime?        @map("reviewed_at")
+  createdById          String?          @map("created_by_id")
+  reviewedById         String?          @map("reviewed_by_id")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+  topic                Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  createdBy            User?            @relation("QuestionCreator", fields: [createdById], references: [id])
+  reviewedBy           User?            @relation("QuestionReviewer", fields: [reviewedById], references: [id])
+  quizAnswers          QuizAnswer[]
+  revisionItems        RevisionItem[]
 
   @@index([topicId, status, language, difficulty])
+  @@index([status, source, createdAt])
   @@map("questions")
 }
 
 model QuizAttempt {
-  id            String       @id @default(cuid())
-  userId        String       @map("user_id")
-  courseId      String       @map("course_id")
-  quizDate      DateTime     @map("quiz_date") @db.Date
-  questionCount Int          @map("question_count")
-  correctCount  Int          @default(0) @map("correct_count")
-  startedAt     DateTime     @default(now()) @map("started_at")
-  completedAt   DateTime?    @map("completed_at")
-  flaggedReason String?      @map("flagged_reason") @db.VarChar(200)
-  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course        Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  answers       QuizAnswer[]
+  id              String       @id @default(cuid())
+  userId          String       @map("user_id")
+  courseId        String       @map("course_id")
+  quizDate        DateTime     @map("quiz_date") @db.Date
+  questionCount   Int          @map("question_count")
+  questionIdsJson Json         @map("question_ids_json")
+  correctCount    Int          @default(0) @map("correct_count")
+  startedAt       DateTime     @default(now()) @map("started_at")
+  completedAt     DateTime?    @map("completed_at")
+  flaggedReason   String?      @map("flagged_reason") @db.VarChar(200)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course          Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  answers         QuizAnswer[]
 
   @@unique([userId, quizDate])
   @@index([quizDate, courseId])
   @@map("quiz_attempts")
+}
+
+model RevisionItem {
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  questionId     String    @map("question_id")
+  box            Int       @default(1)
+  intervalDays   Int       @default(1) @map("interval_days")
+  nextReviewAt   DateTime  @default(now()) @map("next_review_at")
+  lastReviewedAt DateTime? @map("last_reviewed_at")
+  lastWrongAt    DateTime? @map("last_wrong_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question       Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, nextReviewAt])
+  @@map("revision_items")
 }
 
 model QuizAnswer {

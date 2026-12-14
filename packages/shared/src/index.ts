@@ -194,3 +194,88 @@ export const AllowlistAddRequestSchema = z.object({
   email: z.string().trim().email().max(160),
   note: z.string().trim().max(200).optional(),
 });
+
+export const QuestionLanguageSchema = z.enum(["en", "hi", "hinglish"]);
+export type QuestionLanguage = z.infer<typeof QuestionLanguageSchema>;
+
+export const QuestionStatusSchema = z.enum(["DRAFT", "APPROVED", "REJECTED"]);
+export type QuestionStatus = z.infer<typeof QuestionStatusSchema>;
+
+export const QuestionSourceSchema = z.enum(["MANUAL", "AI"]);
+export type QuestionSource = z.infer<typeof QuestionSourceSchema>;
+
+export const CreateManualQuestionSchema = z
+  .object({
+    topicId: z.string().min(1),
+    difficulty: DifficultySchema.default("MEDIUM"),
+    language: QuestionLanguageSchema.default("en"),
+    prompt: z.string().trim().min(8, "Prompt must be at least 8 characters").max(2000),
+    options: z.array(z.string().trim().min(1)).min(2).max(6),
+    correctOptionIndex: z.number().int().nonnegative(),
+    explanation: z.string().trim().min(5, "Explanation must be at least 5 characters").max(2000),
+    explanationHi: z.string().trim().max(2000).optional(),
+    explanationHinglish: z.string().trim().max(2000).optional(),
+    publishImmediately: z.boolean().default(true),
+  })
+  .refine((data) => data.correctOptionIndex < data.options.length, {
+    message: "correctOptionIndex must refer to an existing option",
+    path: ["correctOptionIndex"],
+  });
+
+export const QuestionUploadRequestSchema = z.object({
+  format: z.enum(["csv", "json"]),
+  content: z.string().min(1),
+  publishImmediately: z.boolean().default(true),
+});
+
+export const GenerateQuestionsRequestSchema = z.object({
+  topicId: z.string().min(1),
+  difficulty: DifficultySchema.default("MEDIUM"),
+  language: QuestionLanguageSchema.default("en"),
+  count: z.number().int().min(1).max(10).default(5),
+});
+
+export const ReviewQuestionRequestSchema = z
+  .object({
+    action: z.enum(["APPROVE", "EDIT_AND_APPROVE", "REJECT"]),
+    prompt: z.string().trim().min(8).max(2000).optional(),
+    options: z.array(z.string().trim().min(1)).min(2).max(6).optional(),
+    correctOptionIndex: z.number().int().nonnegative().optional(),
+    explanation: z.string().trim().min(5).max(2000).optional(),
+    explanationHi: z.string().trim().max(2000).optional(),
+    explanationHinglish: z.string().trim().max(2000).optional(),
+    rejectionReason: z.string().trim().min(3).max(500).optional(),
+  })
+  .refine((data) => data.action !== "REJECT" || (data.rejectionReason?.trim().length ?? 0) >= 3, {
+    message: "Rejection reason is required when rejecting a question",
+    path: ["rejectionReason"],
+  });
+
+export const StartDailyQuizRequestSchema = z.object({
+  courseId: z.string().min(1).optional(),
+  weekNumber: z.number().int().min(1).max(12).optional(),
+});
+
+export const SubmitQuizAnswerRequestSchema = z.object({
+  questionId: z.string().min(1),
+  selectedIndex: z.number().int().nonnegative().max(5),
+  responseTimeMs: z.number().int().min(0).max(3_600_000),
+  copyPasteDetected: z.boolean().default(false),
+});
+
+export const PracticeRevisionRequestSchema = z.object({
+  selectedIndex: z.number().int().nonnegative().max(5),
+});
+
+export const SanitizedQuizQuestionSchema = z.object({
+  id: z.string(),
+  index: z.number().int().nonnegative(),
+  topicTitle: z.string(),
+  stationCode: z.string(),
+  difficulty: DifficultySchema,
+  language: QuestionLanguageSchema,
+  prompt: z.string(),
+  options: z.array(z.string()),
+});
+
+export type SanitizedQuizQuestion = z.infer<typeof SanitizedQuizQuestionSchema>;

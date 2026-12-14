@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { award, DEFAULT_XP_RULES } from "@studyyatra/xp-engine";
@@ -565,57 +566,61 @@ async function main(): Promise<void> {
     });
   }
 
-  // 11. Sample Questions (en / hi / hinglish) for Week 1 topics
+  // 11. Sample Questions from /data/sample-quiz-banks (110 approved questions across PY101 & DS201)
   const existingQuestions = await prisma.question.count();
   if (existingQuestions === 0) {
-    const pyTopic1 = seededTopics.find((t) => t.courseId === pythonCourse.id && t.weekNumber === 1);
-    const dsTopic1 = seededTopics.find((t) => t.courseId === dsaCourse.id && t.weekNumber === 1);
-    if (pyTopic1 && dsTopic1) {
-      await prisma.question.createMany({
-        data: [
-          {
-            topicId: pyTopic1.id,
-            difficulty: "EASY",
-            language: "en",
-            prompt: "What is the type of the result of `7 // 2` in Python 3?",
-            optionsJson: ["float", "int", "str", "bool"],
-            correctOptionIndex: 1,
-            explanation:
-              "The // operator performs floor division and returns an int for integer operands.",
-            status: "APPROVED",
-            source: "MANUAL",
-            createdById: leadFaculty1.id,
-            reviewedById: leadFaculty1.id,
-          },
-          {
-            topicId: pyTopic1.id,
-            difficulty: "EASY",
-            language: "hinglish",
-            prompt: "Python mein `type(3.0)` kya return karega?",
-            optionsJson: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'double'>"],
-            correctOptionIndex: 1,
-            explanation: "Decimal point hone ki wajah se `3.0` ek `float` literal hai.",
-            status: "APPROVED",
-            source: "AI",
-            createdById: leadFaculty1.id,
-            reviewedById: leadFaculty1.id,
-          },
-          {
-            topicId: dsTopic1.id,
-            difficulty: "MEDIUM",
-            language: "en",
-            prompt: "What is the time complexity of binary search on a sorted array of size n?",
-            optionsJson: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
-            correctOptionIndex: 1,
-            explanation:
-              "Binary search halves the search interval at each comparison step, taking O(log n).",
-            status: "APPROVED",
-            source: "MANUAL",
-            createdById: leadFaculty2.id,
-            reviewedById: leadFaculty2.id,
-          },
-        ],
-      });
+    const bankFiles = [
+      path.resolve(process.cwd(), "../../data/sample-quiz-banks/python-fundamentals.json"),
+      path.resolve(process.cwd(), "../../data/sample-quiz-banks/data-structures.json"),
+    ];
+
+    const topicLookup = new Map<string, string>();
+    for (const t of seededTopics) {
+      const code = t.courseId === pythonCourse.id ? "PY101" : "DS201";
+      topicLookup.set(`${code}:${t.weekNumber}`, t.id);
+    }
+
+    const questionRows: Prisma.QuestionCreateManyInput[] = [];
+    for (const filePath of bankFiles) {
+      if (!fs.existsSync(filePath)) continue;
+      const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as {
+        courseCode: string;
+        weekNumber: number;
+        difficulty: "EASY" | "MEDIUM" | "HARD";
+        language: "en" | "hi" | "hinglish";
+        prompt: string;
+        options: string[];
+        correctOptionIndex: number;
+        explanation: string;
+        explanationHi?: string;
+        explanationHinglish?: string;
+      }[];
+
+      for (const q of raw) {
+        const topicId = topicLookup.get(`${q.courseCode}:${q.weekNumber}`);
+        if (!topicId) continue;
+        const reviewerId = q.courseCode === "PY101" ? leadFaculty1.id : leadFaculty2.id;
+        questionRows.push({
+          topicId,
+          difficulty: q.difficulty,
+          language: q.language,
+          prompt: q.prompt,
+          optionsJson: q.options as Prisma.InputJsonValue,
+          correctOptionIndex: q.correctOptionIndex,
+          explanation: q.explanation,
+          explanationHi: q.explanationHi ?? null,
+          explanationHinglish: q.explanationHinglish ?? null,
+          status: "APPROVED",
+          source: "MANUAL",
+          createdById: reviewerId,
+          reviewedById: reviewerId,
+          reviewedAt: new Date(),
+        });
+      }
+    }
+
+    if (questionRows.length > 0) {
+      await prisma.question.createMany({ data: questionRows });
     }
   }
 
