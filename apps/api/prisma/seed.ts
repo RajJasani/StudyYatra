@@ -245,11 +245,18 @@ async function main(): Promise<void> {
   }
   const admin = await prisma.user.upsert({
     where: { email: "admin@msot.studyyatra.in" },
-    update: { name: "Dr. Kavita Deshmukh", role: "ADMIN" },
+    update: {
+      name: "Dr. Kavita Deshmukh",
+      role: "ADMIN",
+      emailVerifiedAt: new Date(),
+      onboardingCompleted: true,
+    },
     create: {
       email: "admin@msot.studyyatra.in",
       name: "Dr. Kavita Deshmukh",
       role: "ADMIN",
+      emailVerifiedAt: new Date(),
+      onboardingCompleted: true,
       campusId: blrCampus.id,
       isAnonymous: false,
       displayAlias: "Chief Rail Controller",
@@ -258,20 +265,30 @@ async function main(): Promise<void> {
     },
   });
 
-  // 5. Faculty (6)
+  // 5. Faculty (6) and FacultySection assignments (2 sections each)
   const facultyUsers: { id: string; email: string }[] = [];
-  for (const f of FACULTY_SEED) {
+  for (let fIdx = 0; fIdx < FACULTY_SEED.length; fIdx++) {
+    const f = FACULTY_SEED[fIdx];
+    if (!f) continue;
     const campus = campusByCode.get(f.campusCode);
     if (!campus) {
       throw new Error(`Missing campus ${f.campusCode}`);
     }
     const faculty = await prisma.user.upsert({
       where: { email: f.email },
-      update: { name: f.name, role: "FACULTY", campusId: campus.id },
+      update: {
+        name: f.name,
+        role: "FACULTY",
+        campusId: campus.id,
+        emailVerifiedAt: new Date(),
+        onboardingCompleted: true,
+      },
       create: {
         email: f.email,
         name: f.name,
         role: "FACULTY",
+        emailVerifiedAt: new Date(),
+        onboardingCompleted: true,
         campusId: campus.id,
         isAnonymous: false,
         displayAlias: f.alias,
@@ -280,6 +297,23 @@ async function main(): Promise<void> {
       },
     });
     facultyUsers.push({ id: faculty.id, email: faculty.email });
+
+    const campusSections = sections.filter((s) => s.campusId === campus.id);
+    for (const sec of campusSections.slice(0, 2)) {
+      await prisma.facultySection.upsert({
+        where: {
+          facultyId_sectionId: {
+            facultyId: faculty.id,
+            sectionId: sec.id,
+          },
+        },
+        update: {},
+        create: {
+          facultyId: faculty.id,
+          sectionId: sec.id,
+        },
+      });
+    }
   }
 
   // 6. Default 8 XP Rules (admin-editable in DB)
@@ -313,6 +347,8 @@ async function main(): Promise<void> {
     email: string;
     name: string;
     role: "STUDENT";
+    emailVerifiedAt: Date;
+    onboardingCompleted: boolean;
     campusId: string;
     sectionId: string;
     isAnonymous: boolean;
@@ -337,6 +373,8 @@ async function main(): Promise<void> {
       email: `student.${num}@msot.studyyatra.in`,
       name: `${first} ${last}`,
       role: "STUDENT",
+      emailVerifiedAt: utcDate(14),
+      onboardingCompleted: true,
       campusId: section.campusId,
       sectionId: section.id,
       isAnonymous: i % 7 === 0,

@@ -13,6 +13,7 @@
     "dev": "pnpm --parallel --filter @studyyatra/api --filter @studyyatra/web dev",
     "build:packages": "pnpm --filter @studyyatra/shared build && pnpm --filter @studyyatra/xp-engine build",
     "test": "pnpm build:packages && pnpm -r --if-present test",
+    "test:e2e": "playwright test",
     "lint": "pnpm -r --if-present lint && prettier --check .",
     "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
     "build": "pnpm -r --if-present build",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@next/eslint-plugin-next": "^15.2.3",
+    "@playwright/test": "^1.66.0",
     "eslint": "^9.22.0",
     "eslint-config-prettier": "^10.1.1",
     "husky": "^9.1.7",

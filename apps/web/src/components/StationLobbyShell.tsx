@@ -1,17 +1,57 @@
 "use client";
 
-import { TICKET_CLASS_ORDER } from "@studyyatra/shared";
-import { motion } from "framer-motion";
+import { TICKET_CLASS_ORDER, type AuthUser } from "@studyyatra/shared";
+import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/apiClient";
 import { LocomotiveDoodle } from "./DoodleIcons";
 import { TicketCard } from "./TicketCard";
 
 export function StationLobbyShell(): JSX.Element {
+  const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checkedSession, setCheckedSession] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void apiFetch<{ user: AuthUser }>("/me")
+      .then((res) => {
+        if (cancelled) return;
+        if (!res.user.onboardingCompleted) {
+          router.replace("/onboarding");
+          return;
+        }
+        setUser(res.user);
+      })
+      .catch(() => {
+        // Unauthenticated visitor
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setCheckedSession(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function handleLogout(): Promise<void> {
+    await apiFetch<{ loggedOut: boolean }>("/auth/logout", { method: "POST" });
+    setUser(null);
+  }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-12">
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: "easeOut" }}
       >
         <TicketCard
           stationCode="MSOT-00"
@@ -20,12 +60,50 @@ export function StationLobbyShell(): JSX.Element {
           className="shadow-ticket-lg"
           stub={
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="font-display text-sm font-bold text-sy-ink/80">
-                Platform Foundation Ready • Light Railway Theme Active
-              </span>
-              <span className="rounded-full border-2 border-sy-ink bg-sy-teal px-3 py-1 font-display text-xs font-extrabold text-white">
-                Signal Green
-              </span>
+              {user ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-sy-ink">
+                    <span>
+                      Boarded as <strong>{user.isAnonymous ? user.displayAlias : user.name}</strong>
+                    </span>
+                    <span className="rounded-full border-2 border-sy-ink bg-sy-sky px-2.5 py-0.5 font-display text-xs font-extrabold">
+                      {user.role}
+                    </span>
+                    {user.isAnonymous ? (
+                      <span className="rounded-full border-2 border-sy-ink bg-sy-mango px-2.5 py-0.5 font-display text-xs font-extrabold">
+                        Anonymous Mode On
+                      </span>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleLogout()}
+                    className="sy-ticket-btn bg-white px-4 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="font-display text-sm font-bold text-sy-ink/80">
+                    {checkedSession ? "Ready for Boarding" : "Checking Platform Pass..."}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href="/login"
+                      className="sy-ticket-btn bg-sy-mango px-4 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="sy-ticket-btn bg-sy-teal px-4 py-1.5 font-display text-xs font-extrabold text-white"
+                    >
+                      Get Boarding Pass
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
           }
         >

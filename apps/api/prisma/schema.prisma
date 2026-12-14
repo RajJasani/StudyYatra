@@ -71,6 +71,11 @@ enum BattleStatus {
   COMPLETED
 }
 
+enum AuthTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
 model PlatformSetting {
   key         String   @id @db.VarChar(100)
   value       String   @db.Text
@@ -94,15 +99,16 @@ model Campus {
 }
 
 model Section {
-  id          String       @id @default(cuid())
-  campusId    String       @map("campus_id")
-  code        String       @db.VarChar(24)
-  name        String       @db.VarChar(80)
-  cohortYear  Int          @map("cohort_year")
-  createdAt   DateTime     @default(now()) @map("created_at")
-  campus      Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
-  users       User[]
-  battleTeams BattleTeam[]
+  id                 String           @id @default(cuid())
+  campusId           String           @map("campus_id")
+  code               String           @db.VarChar(24)
+  name               String           @db.VarChar(80)
+  cohortYear         Int              @map("cohort_year")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  campus             Campus           @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  users              User[]
+  battleTeams        BattleTeam[]
+  facultyAssignments FacultySection[]
 
   @@unique([campusId, code])
   @@index([campusId])
@@ -114,7 +120,13 @@ model User {
   email               String             @unique @db.VarChar(160)
   name                String             @db.VarChar(120)
   role                UserRole           @default(STUDENT)
-  campusId            String             @map("campus_id")
+  passwordHash        String?            @map("password_hash") @db.Text
+  emailVerifiedAt     DateTime?          @map("email_verified_at")
+  googleSub           String?            @unique @map("google_sub") @db.VarChar(120)
+  onboardingCompleted Boolean            @default(false) @map("onboarding_completed")
+  failedLoginAttempts Int                @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?          @map("locked_until")
+  campusId            String?            @map("campus_id")
   sectionId           String?            @map("section_id")
   isAnonymous         Boolean            @default(false) @map("is_anonymous")
   displayAlias        String             @map("display_alias") @db.VarChar(80)
@@ -122,8 +134,11 @@ model User {
   lastActiveAt        DateTime?          @map("last_active_at")
   createdAt           DateTime           @default(now()) @map("created_at")
   updatedAt           DateTime           @updatedAt @map("updated_at")
-  campus              Campus             @relation(fields: [campusId], references: [id])
+  campus              Campus?            @relation(fields: [campusId], references: [id])
   section             Section?           @relation(fields: [sectionId], references: [id])
+  facultySections     FacultySection[]
+  authTokens          AuthToken[]
+  allowlistEntries    EmailAllowlist[]   @relation("AllowlistAddedBy")
   taughtCourses       Course[]           @relation("CourseFaculty")
   assignmentsCreated  Assignment[]       @relation("AssignmentCreator")
   submissions         Submission[]
@@ -608,4 +623,45 @@ model Notification {
 
   @@index([userId, readAt, createdAt])
   @@map("notifications")
+}
+
+model FacultySection {
+  id         String   @id @default(cuid())
+  facultyId  String   @map("faculty_id")
+  sectionId  String   @map("section_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+  faculty    User     @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  section    Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([facultyId, sectionId])
+  @@index([facultyId])
+  @@index([sectionId])
+  @@map("faculty_sections")
+}
+
+model EmailAllowlist {
+  id        String   @id @default(cuid())
+  email     String   @unique @db.VarChar(160)
+  domain    String   @db.VarChar(120)
+  note      String?  @db.VarChar(200)
+  addedById String?  @map("added_by_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  addedBy   User?    @relation("AllowlistAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
+
+  @@index([domain])
+  @@map("email_allowlist")
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String        @map("user_id")
+  tokenHash String        @unique @map("token_hash") @db.VarChar(128)
+  type      AuthTokenType
+  expiresAt DateTime      @map("expires_at")
+  usedAt    DateTime?     @map("used_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, expiresAt])
+  @@map("auth_tokens")
 }

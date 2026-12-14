@@ -42,6 +42,10 @@ services:
       API_HOST: 0.0.0.0
       LOG_LEVEL: ${LOG_LEVEL:-info}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost}
+      AUTH_SECRET: ${AUTH_SECRET:-dev_only_replace_with_32_plus_char_auth_secret_key}
+      INTERNAL_AUTH_SECRET: ${INTERNAL_AUTH_SECRET:-dev_only_replace_with_32_plus_char_internal_secret}
+      ALLOWED_SIGNUP_DOMAINS: ${ALLOWED_SIGNUP_DOMAINS:-msot.studyyatra.in}
       DATABASE_URL: postgresql://${POSTGRES_USER:-studyyatra}:${POSTGRES_PASSWORD:-studyyatra_dev_password}@postgres:5432/${POSTGRES_DB:-studyyatra}?schema=public
       REDIS_URL: redis://redis:6379
     ports:
@@ -73,7 +77,13 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api/sy}
+      API_INTERNAL_URL: http://api:4000
+      AUTH_SECRET: ${AUTH_SECRET:-dev_only_replace_with_32_plus_char_auth_secret_key}
+      INTERNAL_AUTH_SECRET: ${INTERNAL_AUTH_SECRET:-dev_only_replace_with_32_plus_char_internal_secret}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+      AUTH_TRUST_HOST: "true"
     ports:
       - "${WEB_PORT:-3000}:3000"
     depends_on:

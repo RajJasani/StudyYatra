@@ -22,6 +22,24 @@ export const EnvSchema = z.object({
       "REDIS_URL must start with redis:// or rediss://",
     ),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
+  APP_BASE_URL: z.string().url().default("http://localhost:3000"),
+  AUTH_SECRET: z
+    .string({ required_error: "AUTH_SECRET is required" })
+    .min(32, "AUTH_SECRET must be at least 32 characters"),
+  INTERNAL_AUTH_SECRET: z
+    .string({ required_error: "INTERNAL_AUTH_SECRET is required" })
+    .min(32, "INTERNAL_AUTH_SECRET must be at least 32 characters"),
+  ALLOWED_SIGNUP_DOMAINS: z.string().min(1).default("msot.studyyatra.in"),
+  LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  LOGIN_RATE_LIMIT_WINDOW_SEC: z.coerce.number().int().positive().default(900),
+  LOCKOUT_THRESHOLD: z.coerce.number().int().positive().default(5),
+  LOCKOUT_BASE_SEC: z.coerce.number().int().positive().default(30),
+  LOCKOUT_MAX_SEC: z.coerce.number().int().positive().default(900),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().default("StudyYatra <no-reply@studyyatra.in>"),
   LEVEL_CURVE_JSON: z.string().optional(),
 });
 

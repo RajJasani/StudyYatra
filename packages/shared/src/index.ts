@@ -7,6 +7,10 @@ export const ApiErrorCodeSchema = z.enum([
   "FORBIDDEN",
   "CONFLICT",
   "RATE_LIMITED",
+  "ACCOUNT_LOCKED",
+  "EMAIL_NOT_VERIFIED",
+  "DOMAIN_NOT_ALLOWED",
+  "CSRF_INVALID",
   "SERVICE_UNAVAILABLE",
   "INTERNAL_SERVER_ERROR",
 ]);
@@ -130,3 +134,63 @@ export const XpRuleConfigSchema = z.object({
 });
 
 export type XpRuleConfig = z.infer<typeof XpRuleConfigSchema>;
+
+export const UserRoleSchema = z.enum(["STUDENT", "FACULTY", "ADMIN"]);
+export type UserRole = z.infer<typeof UserRoleSchema>;
+
+export const AuthUserSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  name: z.string(),
+  role: UserRoleSchema,
+  campusId: z.string().nullable(),
+  sectionId: z.string().nullable(),
+  isAnonymous: z.boolean(),
+  displayAlias: z.string(),
+  onboardingCompleted: z.boolean(),
+  emailVerified: z.boolean(),
+  assignedSectionIds: z.array(z.string()),
+});
+
+export type AuthUser = z.infer<typeof AuthUserSchema>;
+
+export const SignupRequestSchema = z.object({
+  email: z.string().trim().email().max(160),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
+});
+
+export const LoginRequestSchema = z.object({
+  email: z.string().trim().email().max(160),
+  password: z.string().min(1, "Password is required").max(128),
+});
+
+export const VerifyEmailRequestSchema = z.object({
+  token: z.string().min(16),
+});
+
+export const ResendVerificationRequestSchema = z.object({
+  email: z.string().trim().email().max(160),
+});
+
+export const ForgotPasswordRequestSchema = z.object({
+  email: z.string().trim().email().max(160),
+});
+
+export const ResetPasswordRequestSchema = z.object({
+  token: z.string().min(16),
+  newPassword: z.string().min(8, "Password must be at least 8 characters").max(128),
+});
+
+export const OnboardingRequestSchema = z.object({
+  campusId: z.string().min(1),
+  sectionId: z.string().min(1),
+  displayAlias: z.string().trim().min(2).max(80),
+  isAnonymous: z.boolean(),
+  tourCompleted: z.literal(true),
+});
+
+export const AllowlistAddRequestSchema = z.object({
+  email: z.string().trim().email().max(160),
+  note: z.string().trim().max(200).optional(),
+});

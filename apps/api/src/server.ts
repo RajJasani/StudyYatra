@@ -3,6 +3,9 @@ import { Redis } from "ioredis";
 import { buildApp } from "./app.js";
 import { loadEnvOrExit } from "./config/env.js";
 import { createReadinessProbes } from "./lib/probes.js";
+import { createMailer } from "./services/mailer.js";
+import { RedisRateLimitStore } from "./services/rateLimiter.js";
+import { RedisSessionStore } from "./services/sessionStore.js";
 
 async function start(): Promise<void> {
   const env = loadEnvOrExit();
@@ -14,7 +17,18 @@ async function start(): Promise<void> {
   });
 
   const probes = createReadinessProbes(prisma, redis);
-  const app = await buildApp({ env, probes });
+  const sessions = new RedisSessionStore(redis);
+  const rateLimiter = new RedisRateLimitStore(redis);
+  const mailer = createMailer(env);
+
+  const app = await buildApp({
+    env,
+    probes,
+    prisma,
+    sessions,
+    rateLimiter,
+    mailer,
+  });
 
   redis.on("error", (error: unknown) => {
     app.log.error({ err: error }, "Redis client error");

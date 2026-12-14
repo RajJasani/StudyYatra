@@ -70,3 +70,12 @@
 - **Summary:**
   - The 6 ticket classes (`General`, `Sleeper`, `3AC`, `2AC`, `1AC`, `Rajdhani`) and their `minKm` thresholds are defined via validated configuration (`config/levels.json` / `LEVEL_CURVE_JSON` env override / `PlatformSetting`), never hardcoded inside `@studyyatra/xp-engine` functions.
   - All 8 default XP rules live in the `xp_rules` Postgres table (`amount`, `formula`, `daily_cap`, `per_source_unique`, `enabled`) and are served through a Redis cache with immediate key invalidation on admin updates so rule changes take effect without redeploying.
+
+### DEC-007: End-to-End Authentication, Stateless Redis Sessions & Default-Deny RBAC
+
+- **Status:** Accepted
+- **Summary:**
+  - **Auth Methods:** Email + password (`argon2id` hashing, single-use SHA-256 hashed email verification & password-reset tokens in `auth_tokens`) and Google OAuth via Auth.js v5 (`next-auth`) bridging via HMAC-signed (`INTERNAL_AUTH_SECRET`) `/api/auth/bridge` -> Fastify `POST /auth/oauth/google` so all logins share one stateless Redis session store.
+  - **Domain & Allowlist Gate:** Self-signup and Google OAuth restrict accounts to `ALLOWED_SIGNUP_DOMAINS` (env) plus the admin-managed `email_allowlist` table.
+  - **Stateless Security Controls:** Redis-backed opaque `httpOnly` `sy_session` cookies with session rotation (`POST /auth/rotate`, login, onboarding) and full session revocation on password reset; CSRF protection (`sy_csrf` + `x-csrf-token` on all mutating requests); Redis login rate limiting (`429` + `Retry-After`) and exponential account lockout (`423` + `Retry-After`); `@fastify/helmet` headers and strict `CORS_ORIGIN` allowlist.
+  - **Default-Deny RBAC:** Global `onRequest` hook rejects unauthenticated requests (`401`) for all non-public routes; `requireRole` enforces `STUDENT`/`FACULTY`/`ADMIN`; `FacultySection` restricts `FACULTY` to assigned sections only (`403` otherwise).

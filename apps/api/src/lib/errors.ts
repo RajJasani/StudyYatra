@@ -37,6 +37,50 @@ export class ServiceUnavailableError extends AppError {
   }
 }
 
+export class UnauthorizedError extends AppError {
+  constructor(message = "Authentication required", details?: unknown) {
+    super(401, "UNAUTHORIZED", message, details);
+    this.name = "UnauthorizedError";
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = "Access denied", code: ApiErrorCode = "FORBIDDEN", details?: unknown) {
+    super(403, code, message, details);
+    this.name = "ForbiddenError";
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message = "Resource already exists", details?: unknown) {
+    super(409, "CONFLICT", message, details);
+    this.name = "ConflictError";
+  }
+}
+
+export class RateLimitedError extends AppError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number, message = "Too many requests. Please try again later.") {
+    super(429, "RATE_LIMITED", message, { retryAfterSeconds });
+    this.name = "RateLimitedError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export class AccountLockedError extends AppError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(
+    retryAfterSeconds: number,
+    message = "Account temporarily locked due to failed login attempts.",
+  ) {
+    super(423, "ACCOUNT_LOCKED", message, { retryAfterSeconds });
+    this.name = "AccountLockedError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 export function buildErrorBody(
   code: ApiErrorCode,
   message: string,
