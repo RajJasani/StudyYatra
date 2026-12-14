@@ -23,6 +23,13 @@ export interface Mailer {
     resetUrl: string;
     token: string;
   }): Promise<void>;
+  sendNotificationEmail(params: {
+    to: string;
+    name: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<void>;
 }
 
 export class SmtpMailer implements Mailer {
@@ -72,6 +79,22 @@ export class SmtpMailer implements Mailer {
       html: `<p>Namaste ${params.name},</p><p>Reset your password here (valid for 1 hour): <a href="${params.resetUrl}">${params.resetUrl}</a></p>`,
     });
   }
+
+  public async sendNotificationEmail(params: {
+    to: string;
+    name: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<void> {
+    await this.transporter.sendMail({
+      from: this.from,
+      to: params.to,
+      subject: params.subject,
+      text: params.text,
+      html: params.html,
+    });
+  }
 }
 
 export class LoggingMailer implements Mailer {
@@ -98,6 +121,19 @@ export class LoggingMailer implements Mailer {
     this.logger?.info(
       { email: params.to, resetUrl: params.resetUrl },
       "Password reset email dispatched to dev log outbox",
+    );
+  }
+
+  public async sendNotificationEmail(params: {
+    to: string;
+    name: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<void> {
+    this.logger?.info(
+      { email: params.to, subject: params.subject },
+      "Notification email dispatched to dev log outbox",
     );
   }
 }

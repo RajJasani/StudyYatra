@@ -343,6 +343,29 @@ async function main(): Promise<void> {
     });
   }
 
+  await prisma.xpRule.upsert({
+    where: { key: "QUEST_REWARD" },
+    update: {
+      label: "Topic Quest Completion Reward",
+      amount: 50,
+      formula: "QUEST_CONFIGURED",
+      dailyCap: null,
+      perSourceUnique: true,
+      enabled: true,
+      updatedById: admin.id,
+    },
+    create: {
+      key: "QUEST_REWARD",
+      label: "Topic Quest Completion Reward",
+      amount: 50,
+      formula: "QUEST_CONFIGURED",
+      dailyCap: null,
+      perSourceUnique: true,
+      enabled: true,
+      updatedById: admin.id,
+    },
+  });
+
   // 7. Students (200) across the 12 sections
   const studentSeeds: {
     email: string;
@@ -526,43 +549,262 @@ async function main(): Promise<void> {
     orderBy: { createdAt: "asc" },
   });
 
-  // 10. Badges (Milestone, Topic Quest, Improvement, Streak)
+  // 10. Badges (24 StudyYatra SVG Sticker Badges across Milestone, Streak, Improvement & Topic Quest)
   const badgeSeeds = [
     {
       code: "FIRST_KM",
       name: "Platform Ticket",
-      description: "Earned your first verified learning kilometres on StudyYatra.",
+      description: "Earned your first 10 verified learning kilometres on StudyYatra.",
       category: "MILESTONE" as const,
-      criteriaJson: { minXp: 10 },
+      iconKey: "first_km",
+      criteriaJson: { type: "TOTAL_KM", minKm: 10 },
+    },
+    {
+      code: "FIRST_QUIZ",
+      name: "Signal Starter",
+      description: "Completed your very first Daily Quiz stop.",
+      category: "MILESTONE" as const,
+      iconKey: "first_quiz",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "DAILY_QUIZ", minCount: 1 },
+    },
+    {
+      code: "QUIZ_5",
+      name: "Track Regular",
+      description: "Completed 5 Daily Quizzes on your weekly route.",
+      category: "MILESTONE" as const,
+      iconKey: "quiz_5",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "DAILY_QUIZ", minCount: 5 },
+    },
+    {
+      code: "QUIZ_10",
+      name: "Ticket Collector",
+      description: "Completed 10 Daily Quizzes without missing a beat.",
+      category: "MILESTONE" as const,
+      iconKey: "quiz_10",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "DAILY_QUIZ", minCount: 10 },
+    },
+    {
+      code: "QUIZ_25",
+      name: "Quiz Shatabdi",
+      description: "Completed 25 Daily Quizzes across MSOT terms.",
+      category: "MILESTONE" as const,
+      iconKey: "quiz_25",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "DAILY_QUIZ", minCount: 25 },
+    },
+    {
+      code: "STREAK_3",
+      name: "Warm Engine",
+      description: "Kept your Train on Time streak rolling for 3 straight days.",
+      category: "STREAK" as const,
+      iconKey: "streak_3",
+      criteriaJson: { type: "STREAK_DAYS", minDays: 3 },
     },
     {
       code: "STREAK_7",
       name: "Punctual Express",
       description: "Kept your Train on Time streak alive for 7 consecutive days.",
       category: "STREAK" as const,
-      criteriaJson: { streakDays: 7 },
+      iconKey: "streak_7",
+      criteriaJson: { type: "STREAK_DAYS", minDays: 7 },
+    },
+    {
+      code: "STREAK_14",
+      name: "Deccan Flyer",
+      description: "Kept a 14-day Train on Time consistency streak.",
+      category: "STREAK" as const,
+      iconKey: "streak_14",
+      criteriaJson: { type: "STREAK_DAYS", minDays: 14 },
+    },
+    {
+      code: "STREAK_30",
+      name: "Golden Locomotive",
+      description: "Unstoppable 30-day learning streak across the calendar.",
+      category: "STREAK" as const,
+      iconKey: "streak_30",
+      criteriaJson: { type: "STREAK_DAYS", minDays: 30 },
+    },
+    {
+      code: "CHAI_BREAK_SAVER",
+      name: "Kulhad Lifesaver",
+      description: "Used a Chai Break pass to keep your train on schedule.",
+      category: "STREAK" as const,
+      iconKey: "chai_break_saver",
+      criteriaJson: { type: "FREEZE_USED", minCount: 1 },
+    },
+    {
+      code: "CODING_FIRST",
+      name: "First Depot Code",
+      description: "Solved your first verified coding problem.",
+      category: "MILESTONE" as const,
+      iconKey: "coding_first",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "CODING_PROBLEM", minCount: 1 },
+    },
+    {
+      code: "CODING_10",
+      name: "Gauge Master",
+      description: "Solved 10 verified coding problems.",
+      category: "MILESTONE" as const,
+      iconKey: "coding_10",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "CODING_PROBLEM", minCount: 10 },
+    },
+    {
+      code: "CODING_50",
+      name: "Switchyard Architect",
+      description: "Solved 50 verified coding challenges.",
+      category: "MILESTONE" as const,
+      iconKey: "coding_50",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "CODING_PROBLEM", minCount: 50 },
+    },
+    {
+      code: "PEER_HELPER_1",
+      name: "Window Seat Sharer",
+      description: "Helped a classmate debug or understand a topic.",
+      category: "MILESTONE" as const,
+      iconKey: "peer_helper_1",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "HELP_PEER", minCount: 1 },
+    },
+    {
+      code: "PEER_HELPER_10",
+      name: "Station Guide",
+      description: "Logged 10 verified peer-help sessions.",
+      category: "MILESTONE" as const,
+      iconKey: "peer_helper_10",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "HELP_PEER", minCount: 10 },
+    },
+    {
+      code: "HOMEWORK_EXPRESS",
+      name: "Parcel On Time",
+      description: "Submitted 5 assignments strictly before the deadline.",
+      category: "MILESTONE" as const,
+      iconKey: "homework_express",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "SUBMIT_ASSIGNMENT", minCount: 5 },
+    },
+    {
+      code: "ATTENDANCE_REGULAR",
+      name: "Front Bogie Regular",
+      description: "Checked into 10 official classes on time.",
+      category: "MILESTONE" as const,
+      iconKey: "attendance_regular",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "ATTEND_CLASS", minCount: 10 },
+    },
+    {
+      code: "CLUB_PASSENGER",
+      name: "Junction Explorer",
+      description: "Joined 2 verified campus club activity days.",
+      category: "MILESTONE" as const,
+      iconKey: "club_passenger",
+      criteriaJson: { type: "RULE_COUNT", ruleKey: "CLUB_DAY", minCount: 2 },
     },
     {
       code: "COMEBACK_CHALLENGER",
       name: "Fast Climb Express",
-      description: "Improved quiz or test performance by 15%+ over personal baseline.",
+      description: "Improved bi-weekly test score by +15% over your own previous test.",
       category: "IMPROVEMENT" as const,
-      criteriaJson: { minImprovementPct: 15 },
+      iconKey: "comeback_15",
+      criteriaJson: { type: "TEST_IMPROVEMENT_PCT", minDeltaPct: 15 },
+    },
+    {
+      code: "COMEBACK_25",
+      name: "Turbo Ascent",
+      description: "Improved bi-weekly test score by +25% over your own previous test.",
+      category: "IMPROVEMENT" as const,
+      iconKey: "comeback_25",
+      criteriaJson: { type: "TEST_IMPROVEMENT_PCT", minDeltaPct: 25 },
+    },
+    {
+      code: "RECURSION_QUEST",
+      name: "Recursion Loop Stamp",
+      description: "Finished all Recursion problems in the DSA Trunk Line quest.",
+      category: "TOPIC_QUEST" as const,
+      iconKey: "recursion_quest",
+      criteriaJson: { type: "QUEST_COMPLETION", questCode: "FINISH_RECURSION" },
     },
     {
       code: "PYTHON_TERMINUS",
       name: "Python Express Finisher",
-      description: "Completed topic quests along the Python Express route.",
+      description: "Completed the Python Express Homework & Quiz quest.",
       category: "TOPIC_QUEST" as const,
-      criteriaJson: { courseCode: "PY101" },
+      iconKey: "python_terminus",
+      criteriaJson: { type: "QUEST_COMPLETION", questCode: "PYTHON_EXPRESS_5" },
+    },
+    {
+      code: "DSA_TERMINUS",
+      name: "DSA Trunk Line Stamp",
+      description: "Reached 500 verified learning kilometres across routes.",
+      category: "TOPIC_QUEST" as const,
+      iconKey: "dsa_terminus",
+      criteriaJson: { type: "TOTAL_KM", minKm: 500 },
+    },
+    {
+      code: "RAJDHANI_VIP",
+      name: "Rajdhani First Class",
+      description: "Crossed 1,500 verified kilometres on the StudyYatra map.",
+      category: "MILESTONE" as const,
+      iconKey: "rajdhani_vip",
+      criteriaJson: { type: "TOTAL_KM", minKm: 1500 },
     },
   ];
 
+  const badgeByCode = new Map<string, string>();
   for (const b of badgeSeeds) {
-    await prisma.badge.upsert({
+    const savedBadge = await prisma.badge.upsert({
       where: { code: b.code },
-      update: { name: b.name, description: b.description, category: b.category },
+      update: {
+        name: b.name,
+        description: b.description,
+        category: b.category,
+        iconKey: b.iconKey,
+        criteriaJson: b.criteriaJson,
+      },
       create: b,
+    });
+    badgeByCode.set(savedBadge.code, savedBadge.id);
+  }
+
+  const recursionTopic = seededTopics.find((t) => t.title.toLowerCase().includes("recursion"));
+  const pyTopic1 = seededTopics.find((t) => t.courseId === pythonCourse.id && t.weekNumber === 1);
+
+  const questSeeds = [
+    {
+      code: "FINISH_RECURSION",
+      courseId: dsaCourse.id,
+      topicId: recursionTopic?.id ?? null,
+      ruleKey: "CODING_PROBLEM",
+      badgeId: badgeByCode.get("RECURSION_QUEST") ?? null,
+      title: "Finish all Recursion problems",
+      description:
+        "Complete 5 verified Recursion coding problems to earn the Recursion Loop Stamp.",
+      targetCount: 5,
+      rewardXp: 50,
+      active: true,
+    },
+    {
+      code: "PYTHON_EXPRESS_5",
+      courseId: pythonCourse.id,
+      topicId: pyTopic1?.id ?? null,
+      ruleKey: "DAILY_QUIZ",
+      badgeId: badgeByCode.get("PYTHON_TERMINUS") ?? null,
+      title: "5-Stop Python Express Sprint",
+      description: "Complete 5 Daily Quizzes on your Python route.",
+      targetCount: 5,
+      rewardXp: 50,
+      active: true,
+    },
+  ];
+
+  for (const q of questSeeds) {
+    await prisma.quest.upsert({
+      where: { code: q.code },
+      update: {
+        title: q.title,
+        description: q.description,
+        targetCount: q.targetCount,
+        rewardXp: q.rewardXp,
+        badgeId: q.badgeId,
+        ruleKey: q.ruleKey,
+        topicId: q.topicId,
+      },
+      create: q,
     });
   }
 
@@ -781,9 +1023,18 @@ async function main(): Promise<void> {
       bonusAwardedAtStreak: currentStreak >= 7 ? 7 : 0,
     });
 
+    const currentMonthKey = utcDateOnly(0).toISOString().slice(0, 7);
     freezeData.push(
-      { userId: student.id, grantedReason: "Monthly Chai Break starter allocation" },
-      { userId: student.id, grantedReason: "Welcome aboard StudyYatra" },
+      {
+        userId: student.id,
+        monthKey: currentMonthKey,
+        grantedReason: "Monthly Chai Break starter allocation",
+      },
+      {
+        userId: student.id,
+        monthKey: currentMonthKey,
+        grantedReason: "Welcome aboard StudyYatra",
+      },
     );
   }
 

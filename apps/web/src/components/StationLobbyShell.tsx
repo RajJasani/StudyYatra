@@ -83,18 +83,38 @@ export function StationLobbyShell(): JSX.Element {
                       Daily Quiz
                     </Link>
                     <Link
+                      href="/badges"
+                      className="sy-ticket-btn bg-sy-saffron px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Streaks &amp; Badges
+                    </Link>
+                    <Link
                       href="/quiz/review"
                       className="sy-ticket-btn bg-sy-sky px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
                     >
                       Revise Later
                     </Link>
+                    <Link
+                      href="/notifications"
+                      className="sy-ticket-btn bg-white px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                    >
+                      Alerts
+                    </Link>
                     {user.role === "FACULTY" || user.role === "ADMIN" ? (
-                      <Link
-                        href="/faculty/questions"
-                        className="sy-ticket-btn bg-sy-teal px-3 py-1.5 font-display text-xs font-extrabold text-white"
-                      >
-                        Question Bank
-                      </Link>
+                      <>
+                        <Link
+                          href="/faculty/questions"
+                          className="sy-ticket-btn bg-sy-teal px-3 py-1.5 font-display text-xs font-extrabold text-white"
+                        >
+                          Question Bank
+                        </Link>
+                        <Link
+                          href="/faculty/quests"
+                          className="sy-ticket-btn bg-sy-hibiscus px-3 py-1.5 font-display text-xs font-extrabold text-white"
+                        >
+                          Quest Studio
+                        </Link>
+                      </>
                     ) : null}
                     <button
                       type="button"

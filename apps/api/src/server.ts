@@ -1,12 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 import { Redis } from "ioredis";
-import { buildApp } from "./app.js";
+import { buildApp, type AppServices } from "./app.js";
 import { loadEnvOrExit } from "./config/env.js";
 import { createReadinessProbes } from "./lib/probes.js";
 import { createLlmProvider } from "./services/llmProvider.js";
 import { createMailer } from "./services/mailer.js";
 import { RedisRateLimitStore } from "./services/rateLimiter.js";
 import { RedisSessionStore } from "./services/sessionStore.js";
+import { startEngagementWorkerAndSchedules } from "./workers/engagementWorker.js";
 import { BullMqQuestionEnqueuer, startQuestionGenWorker } from "./workers/questionGenWorker.js";
 
 async function start(): Promise<void> {
@@ -36,9 +37,18 @@ async function start(): Promise<void> {
     sessions,
     rateLimiter,
     redisCache: redis,
+    redisClient: redis,
     questionGenEnqueuer,
     mailer,
   });
+
+  const engagementServices = (app as unknown as { engagementServices: AppServices })
+    .engagementServices;
+  const engagementWorker = await startEngagementWorkerAndSchedules(
+    env.REDIS_URL,
+    engagementServices.streakService,
+    app.log,
+  );
 
   redis.on("error", (error: unknown) => {
     app.log.error({ err: error }, "Redis client error");
@@ -60,6 +70,7 @@ async function start(): Promise<void> {
 
     try {
       await app.close();
+      await engagementWorker.close();
       if (worker) {
         await worker.close();
       }

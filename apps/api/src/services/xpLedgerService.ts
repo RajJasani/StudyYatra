@@ -19,6 +19,18 @@ export interface AwardXpRequest {
   occurredAt?: Date;
 }
 
+export interface XpAwardedHookEvent {
+  userId: string;
+  ruleKey: string;
+  sourceType: string;
+  sourceId: string;
+  amount: number;
+  occurredAt: Date;
+  payload?: XpAwardPayload;
+}
+
+export type OnXpAwardedHook = (event: XpAwardedHookEvent) => Promise<void>;
+
 export interface StudentXpSummary {
   userId: string;
   totalXp: number;
@@ -47,11 +59,17 @@ function isUniqueConstraintError(error: unknown): boolean {
 }
 
 export class XpLedgerService {
+  private postAwardHook?: OnXpAwardedHook;
+
   constructor(
     private readonly prisma: PrismaClient,
     private readonly rulesService: XpRulesService,
     private readonly levelCurve: LevelCurve,
   ) {}
+
+  public setOnXpAwarded(hook: OnXpAwardedHook): void {
+    this.postAwardHook = hook;
+  }
 
   public async awardXpForEvent(input: AwardXpRequest): Promise<AwardResult> {
     const rule = await this.rulesService.getRule(input.ruleKey);
@@ -141,6 +159,18 @@ export class XpLedgerService {
         };
       }
       throw error;
+    }
+
+    if (this.postAwardHook) {
+      await this.postAwardHook({
+        userId: input.userId,
+        ruleKey: input.ruleKey,
+        sourceType: input.sourceType,
+        sourceId: input.sourceId,
+        amount: result.amount,
+        occurredAt: referenceDate,
+        ...(input.payload !== undefined ? { payload: input.payload } : {}),
+      });
     }
 
     return result;

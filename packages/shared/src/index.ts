@@ -279,3 +279,117 @@ export const SanitizedQuizQuestionSchema = z.object({
 });
 
 export type SanitizedQuizQuestion = z.infer<typeof SanitizedQuizQuestionSchema>;
+
+export const QUALIFYING_STREAK_RULE_KEYS = [
+  "DAILY_QUIZ",
+  "SUBMIT_ASSIGNMENT",
+  "CODING_PROBLEM",
+  "ATTEND_CLASS",
+] as const;
+
+export const BADGE_ICON_KEYS = [
+  "first_km",
+  "first_quiz",
+  "quiz_5",
+  "quiz_10",
+  "quiz_25",
+  "streak_3",
+  "streak_7",
+  "streak_14",
+  "streak_30",
+  "chai_break_saver",
+  "coding_first",
+  "coding_10",
+  "coding_50",
+  "peer_helper_1",
+  "peer_helper_10",
+  "homework_express",
+  "attendance_regular",
+  "club_passenger",
+  "comeback_15",
+  "comeback_25",
+  "recursion_quest",
+  "python_terminus",
+  "dsa_terminus",
+  "rajdhani_vip",
+] as const;
+
+export const BadgeIconKeySchema = z.enum(BADGE_ICON_KEYS);
+export type BadgeIconKey = z.infer<typeof BadgeIconKeySchema>;
+
+export const BadgeCategorySchema = z.enum(["MILESTONE", "TOPIC_QUEST", "IMPROVEMENT", "STREAK"]);
+export type BadgeCategoryType = z.infer<typeof BadgeCategorySchema>;
+
+export const BadgeCriteriaSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("RULE_COUNT"),
+    ruleKey: z.string().min(2).max(64),
+    minCount: z.number().int().min(1).max(10000),
+  }),
+  z.object({
+    type: z.literal("STREAK_DAYS"),
+    minDays: z.number().int().min(1).max(3650),
+  }),
+  z.object({
+    type: z.literal("TOTAL_KM"),
+    minKm: z.number().int().min(1).max(1_000_000),
+  }),
+  z.object({
+    type: z.literal("FREEZE_USED"),
+    minCount: z.number().int().min(1).max(1000),
+  }),
+  z.object({
+    type: z.literal("TEST_IMPROVEMENT_PCT"),
+    minDeltaPct: z.number().min(1).max(100),
+  }),
+  z.object({
+    type: z.literal("QUEST_COMPLETION"),
+    questCode: z.string().min(2).max(64).optional(),
+  }),
+]);
+
+export type BadgeCriteria = z.infer<typeof BadgeCriteriaSchema>;
+
+export const CreateBadgeRequestSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z0-9_]+$/, "Code must be uppercase alphanumeric with underscores"),
+  name: z.string().trim().min(2).max(100),
+  description: z.string().trim().min(4).max(500),
+  category: BadgeCategorySchema,
+  iconKey: BadgeIconKeySchema.default("first_km"),
+  criteria: BadgeCriteriaSchema,
+});
+
+export type CreateBadgeRequest = z.infer<typeof CreateBadgeRequestSchema>;
+
+export const CreateQuestRequestSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[A-Z0-9_]+$/, "Code must be uppercase alphanumeric with underscores"),
+  courseId: z.string().min(1),
+  topicId: z.string().min(1).optional(),
+  ruleKey: z.string().trim().min(2).max(64).default("CODING_PROBLEM"),
+  badgeId: z.string().min(1).optional(),
+  title: z.string().trim().min(3).max(140),
+  description: z.string().trim().min(4).max(500),
+  targetCount: z.number().int().min(1).max(500),
+  rewardXp: z.number().int().min(0).max(500).default(50),
+  active: z.boolean().default(true),
+});
+
+export type CreateQuestRequest = z.infer<typeof CreateQuestRequestSchema>;
+
+export const UpdateNotificationPrefsSchema = z.object({
+  timezone: z.string().trim().min(2).max(64).optional(),
+  reminderHour: z.number().int().min(0).max(23).optional(),
+  telegramChatId: z.string().trim().min(1).max(64).nullable().optional(),
+});
+
+export type UpdateNotificationPrefs = z.infer<typeof UpdateNotificationPrefsSchema>;

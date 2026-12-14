@@ -25,6 +25,8 @@ export interface XpAwardPayload {
   readonly difficulty?: Difficulty;
   readonly streakDays?: number;
   readonly lastBonusStreakDays?: number;
+  readonly questRewardXp?: number;
+  readonly topicId?: string;
 }
 
 export interface XpAwardEventInput {
@@ -360,6 +362,19 @@ export function award(
 
     case "HELP_PEER": {
       reason = "Verified peer help contribution";
+      break;
+    }
+
+    case "QUEST_REWARD": {
+      if (formula === "QUEST_CONFIGURED" && payload.questRewardXp !== undefined) {
+        if (!Number.isInteger(payload.questRewardXp) || payload.questRewardXp <= 0) {
+          return reject("INVALID_EVENT_PAYLOAD");
+        }
+        computedAmount = payload.questRewardXp;
+      } else {
+        computedAmount = rule.amount;
+      }
+      reason = "Topic quest completed";
       break;
     }
 

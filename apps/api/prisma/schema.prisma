@@ -132,6 +132,9 @@ model User {
   displayAlias        String             @map("display_alias") @db.VarChar(80)
   optOutLeaderboard   Boolean            @default(false) @map("opt_out_leaderboard")
   lastActiveAt        DateTime?          @map("last_active_at")
+  timezone            String             @default("Asia/Kolkata") @db.VarChar(64)
+  reminderHour        Int                @default(20) @map("reminder_hour")
+  telegramChatId      String?            @map("telegram_chat_id") @db.VarChar(64)
   createdAt           DateTime           @default(now()) @map("created_at")
   updatedAt           DateTime           @updatedAt @map("updated_at")
   campus              Campus?            @relation(fields: [campusId], references: [id])
@@ -456,6 +459,7 @@ model Streak {
   longestStreak        Int       @default(0) @map("longest_streak")
   lastQualifiedDate    DateTime? @map("last_qualified_date") @db.Date
   bonusAwardedAtStreak Int       @default(0) @map("bonus_awarded_at_streak")
+  streakCycleNumber    Int       @default(1) @map("streak_cycle_number")
   updatedAt            DateTime  @updatedAt @map("updated_at")
   user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -467,12 +471,14 @@ model FreezeToken {
   id            String    @id @default(cuid())
   userId        String    @map("user_id")
   grantedReason String    @map("granted_reason") @db.VarChar(120)
+  monthKey      String    @map("month_key") @db.VarChar(7)
   usedForDate   DateTime? @map("used_for_date") @db.Date
   usedAt        DateTime? @map("used_at")
   createdAt     DateTime  @default(now()) @map("created_at")
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, usedAt])
+  @@index([userId, monthKey, usedAt])
   @@map("freeze_tokens")
 }
 
@@ -482,9 +488,11 @@ model Badge {
   name         String        @db.VarChar(100)
   description  String        @db.Text
   category     BadgeCategory
+  iconKey      String        @default("milestone_star") @map("icon_key") @db.VarChar(64)
   criteriaJson Json          @map("criteria_json")
   createdAt    DateTime      @default(now()) @map("created_at")
   userBadges   UserBadge[]
+  quests       Quest[]
 
   @@map("badges")
 }
@@ -508,6 +516,8 @@ model Quest {
   code          String          @unique @db.VarChar(64)
   courseId      String          @map("course_id")
   topicId       String?         @map("topic_id")
+  ruleKey       String          @default("CODING_PROBLEM") @map("rule_key") @db.VarChar(64)
+  badgeId       String?         @map("badge_id")
   title         String          @db.VarChar(140)
   description   String          @db.Text
   targetCount   Int             @map("target_count")
@@ -516,6 +526,7 @@ model Quest {
   createdAt     DateTime        @default(now()) @map("created_at")
   course        Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
   topic         Topic?          @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  badge         Badge?          @relation(fields: [badgeId], references: [id], onDelete: SetNull)
   questProgress QuestProgress[]
 
   @@index([courseId, active])
@@ -641,16 +652,19 @@ model AuditLog {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  type      String    @db.VarChar(64)
-  title     String    @db.VarChar(140)
-  body      String    @db.Text
-  readAt    DateTime? @map("read_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  type         String    @db.VarChar(64)
+  channel      String    @default("IN_APP") @db.VarChar(32)
+  localDateKey String?   @map("local_date_key") @db.VarChar(10)
+  title        String    @db.VarChar(140)
+  body         String    @db.Text
+  readAt       DateTime? @map("read_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt])
+  @@index([userId, type, localDateKey])
   @@map("notifications")
 }
 

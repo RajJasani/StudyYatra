@@ -30,6 +30,8 @@ export const TEST_ENV: AppEnv = {
   OLLAMA_BASE_URL: "http://127.0.0.1:11434",
   OLLAMA_MODEL: "llama3.1:8b",
   CURRENT_SYLLABUS_WEEK: 1,
+  DEFAULT_TIMEZONE: "Asia/Kolkata",
+  STREAK_REMINDER_DEFAULT_HOUR: 20,
 };
 
 export class InMemorySessionStore implements SessionStore {
@@ -145,6 +147,7 @@ export class InMemoryRateLimitStore implements RateLimitStore {
 export class CapturingMailer implements Mailer {
   public readonly verificationTokens: { email: string; token: string }[] = [];
   public readonly resetTokens: { email: string; token: string }[] = [];
+  public readonly notifications: { to: string; subject: string; text: string }[] = [];
 
   public async sendVerificationEmail(params: {
     to: string;
@@ -162,6 +165,16 @@ export class CapturingMailer implements Mailer {
     token: string;
   }): Promise<void> {
     this.resetTokens.push({ email: params.to, token: params.token });
+  }
+
+  public async sendNotificationEmail(params: {
+    to: string;
+    name: string;
+    subject: string;
+    text: string;
+    html: string;
+  }): Promise<void> {
+    this.notifications.push({ to: params.to, subject: params.subject, text: params.text });
   }
 }
 
@@ -419,6 +432,108 @@ export function createTestPrisma() {
     },
     auditLog: {
       create: async () => ({}),
+    },
+    streak: {
+      findUnique: async () => null,
+      findMany: async () => [],
+      create: async ({
+        data,
+      }: {
+        data: {
+          userId: string;
+          currentStreak: number;
+          longestStreak: number;
+          bonusAwardedAtStreak: number;
+          streakCycleNumber: number;
+        };
+      }) => ({
+        id: "st-default",
+        lastQualifiedDate: null,
+        updatedAt: new Date(),
+        ...data,
+      }),
+      update: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "st-default",
+        userId: "u",
+        currentStreak: 1,
+        longestStreak: 1,
+        lastQualifiedDate: new Date(),
+        bonusAwardedAtStreak: 0,
+        streakCycleNumber: 1,
+        updatedAt: new Date(),
+        ...data,
+      }),
+    },
+    freezeToken: {
+      count: async () => 0,
+      createMany: async () => ({ count: 0 }),
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+    badge: {
+      findMany: async () => [],
+      findUnique: async () => null,
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "bg-default",
+        createdAt: new Date(),
+        ...data,
+      }),
+    },
+    userBadge: {
+      findMany: async () => [],
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "ub-default",
+        ...data,
+      }),
+    },
+    quest: {
+      findMany: async () => [],
+      findUnique: async () => null,
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "q-default",
+        createdAt: new Date(),
+        ...data,
+      }),
+    },
+    questProgress: {
+      findMany: async () => [],
+      upsert: async () => ({
+        id: "qp-default",
+        userId: "u",
+        questId: "q-default",
+        currentCount: 1,
+        completed: false,
+        completedAt: null,
+        updatedAt: new Date(),
+      }),
+      updateMany: async () => ({ count: 0 }),
+    },
+    testResult: {
+      findMany: async () => [],
+    },
+    notification: {
+      findFirst: async () => null,
+      findUnique: async () => null,
+      findMany: async () => [],
+      count: async () => 0,
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "nt-default",
+        localDateKey: null,
+        readAt: null,
+        createdAt: new Date(),
+        ...data,
+      }),
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Record<string, unknown>;
+      }) => ({
+        id: where.id,
+        ...data,
+      }),
+      updateMany: async () => ({ count: 0 }),
     },
   };
 
