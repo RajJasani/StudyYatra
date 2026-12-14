@@ -1,5 +1,5 @@
 import { createAdapter } from "@socket.io/redis-adapter";
-import type { LeaderboardScope, LeaderboardWindow } from "@studyyatra/shared";
+import type { BattleScoreboardView, LeaderboardScope, LeaderboardWindow } from "@studyyatra/shared";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { Redis } from "ioredis";
 import { Server as SocketIOServer, type Socket } from "socket.io";
@@ -30,11 +30,15 @@ export interface RoomBroadcastPayload {
 export class RealtimeHub {
   public readonly io: SocketIOServer;
   private readonly dirtyRooms = new Set<string>();
+  private readonly dirtyBattles = new Set<string>();
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
+  private battleFlushTimer: ReturnType<typeof setTimeout> | null = null;
+  private battleScoreboardProvider?: (battleId: string) => Promise<BattleScoreboardView | null>;
   private pubClient: Redis | null = null;
   private subClient: Redis | null = null;
   public totalFlushes = 0;
   public totalBroadcasts = 0;
+  public totalBattleBroadcasts = 0;
 
   constructor(
     app: FastifyInstance,
@@ -129,6 +133,61 @@ export class RealtimeHub {
         }
       },
     );
+
+    socket.on("join:battle", (payload: { battleId?: string }) => {
+      if (!socket.data.user || !payload.battleId) return;
+      for (const room of socket.rooms) {
+        if (room.startsWith("battle:")) {
+          void socket.leave(room);
+        }
+      }
+      void socket.join(`battle:${payload.battleId}`);
+    });
+  }
+
+  public setBattleScoreboardProvider(
+    provider: (battleId: string) => Promise<BattleScoreboardView | null>,
+  ): void {
+    this.battleScoreboardProvider = provider;
+  }
+
+  public scheduleBattleBroadcast(battleId: string): void {
+    this.dirtyBattles.add(battleId);
+    if (this.battleFlushTimer) {
+      return;
+    }
+    const waitMs = Math.min(this.params.throttleMs ?? 250, 500);
+    this.battleFlushTimer = setTimeout(() => {
+      this.battleFlushTimer = null;
+      void this.flushBattleBroadcasts();
+    }, waitMs);
+  }
+
+  public async flushBattleBroadcasts(): Promise<BattleScoreboardView[]> {
+    if (this.dirtyBattles.size === 0 || !this.battleScoreboardProvider) {
+      return [];
+    }
+    const ids = Array.from(this.dirtyBattles);
+    this.dirtyBattles.clear();
+
+    const emitted: BattleScoreboardView[] = [];
+    for (const battleId of ids) {
+      try {
+        const board = await this.battleScoreboardProvider(battleId);
+        if (!board) continue;
+        this.io.to(`battle:${battleId}`).emit("battle:update", board);
+        this.totalBattleBroadcasts += 1;
+        emitted.push(board);
+      } catch (error: unknown) {
+        this.params.logger?.warn({ err: error, battleId }, "Battle Socket.IO broadcast failed");
+      }
+    }
+    return emitted;
+  }
+
+  public emitBattleClosed(battleId: string, scoreboard: BattleScoreboardView): void {
+    this.io.to(`battle:${battleId}`).emit("battle:closed", scoreboard);
+    this.totalBattleBroadcasts += 1;
   }
 
   /**
@@ -225,6 +284,10 @@ export class RealtimeHub {
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
       this.flushTimer = null;
+    }
+    if (this.battleFlushTimer) {
+      clearTimeout(this.battleFlushTimer);
+      this.battleFlushTimer = null;
     }
     await this.io.close();
     if (this.pubClient) {

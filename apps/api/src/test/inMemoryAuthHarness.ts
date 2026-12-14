@@ -567,6 +567,28 @@ export function createTestPrisma() {
         ...data,
       }),
     },
+    battle: {
+      findUnique: async () => null,
+      findMany: async () => [],
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "bt-default",
+        createdAt: new Date(),
+        ...data,
+      }),
+      updateMany: async () => ({ count: 0 }),
+    },
+    battleTeam: {
+      findMany: async () => [],
+      createMany: async () => ({ count: 0 }),
+      update: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "btm-default",
+        ...data,
+      }),
+    },
+    battleSubmission: {
+      findMany: async () => [],
+      createMany: async () => ({ count: 0 }),
+    },
   };
 
   const prisma = {

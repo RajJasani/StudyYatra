@@ -49,6 +49,7 @@ async function start(): Promise<void> {
     engagementServices.streakService,
     app.log,
     engagementServices.leagueService,
+    engagementServices.battleService,
   );
 
   redis.on("error", (error: unknown) => {

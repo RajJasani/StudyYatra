@@ -367,6 +367,29 @@ async function main(): Promise<void> {
     },
   });
 
+  await prisma.xpRule.upsert({
+    where: { key: "BATTLE_BONUS" },
+    update: {
+      label: "Team Battle Completion Bonus",
+      amount: 25,
+      formula: "BATTLE_CONFIGURED",
+      dailyCap: null,
+      perSourceUnique: true,
+      enabled: true,
+      updatedById: admin.id,
+    },
+    create: {
+      key: "BATTLE_BONUS",
+      label: "Team Battle Completion Bonus",
+      amount: 25,
+      formula: "BATTLE_CONFIGURED",
+      dailyCap: null,
+      perSourceUnique: true,
+      enabled: true,
+      updatedById: admin.id,
+    },
+  });
+
   // 7. Students (200) across the 12 sections
   const studentSeeds: {
     email: string;
@@ -1053,6 +1076,43 @@ async function main(): Promise<void> {
   // 12. Initial Weekly Railway Zone brackets (~20 similar-level students per zone)
   const leagueService = new LeagueService(prisma);
   await leagueService.runWeeklyLeagueRollover();
+
+  // 13. Starter Live Station vs Station Battle (MSOT-BLR SEC-A vs SEC-B)
+  const existingBattles = await prisma.battle.count();
+  if (existingBattles === 0) {
+    const blrSections = sections.filter((s) => s.campusId === blrCampus.id).slice(0, 2);
+    if (blrSections.length === 2 && blrSections[0] && blrSections[1]) {
+      const startsAt = new Date(Date.now() - 60 * 60 * 1000);
+      const endsAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const battle = await prisma.battle.create({
+        data: {
+          title: "Bengaluru Inter-Platform Coding Sprint",
+          battleType: "SECTION_VS_SECTION",
+          status: "LIVE",
+          problemType: "CODING",
+          ruleKey: "CODING_PROBLEM",
+          problemSetJson: [
+            { id: "two-sum-express", title: "Two-Sum Express Pair", difficulty: "EASY" },
+            { id: "recursion-rail", title: "Recursive Signal Router", difficulty: "MEDIUM" },
+            { id: "dp-terminus", title: "Minimum Track Hops", difficulty: "HARD" },
+          ],
+          createdById: admin.id,
+          startsAt,
+          endsAt,
+        },
+      });
+      await prisma.battleTeam.createMany({
+        data: blrSections.map((sec) => ({
+          battleId: battle.id,
+          teamKey: `MSOT-BLR-${sec.code}`,
+          teamName: `MSOT-BLR • Bengaluru ${sec.code}`,
+          sectionId: sec.id,
+          campusId: sec.campusId,
+          eligibleCount: Math.floor(200 / 12),
+        })),
+      });
+    }
+  }
 }
 
 main()

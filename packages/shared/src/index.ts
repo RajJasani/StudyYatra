@@ -491,3 +491,94 @@ export interface PersonalBestBoardView {
   optOutLeaderboard: boolean;
   encouragementNote: string;
 }
+
+export const BattleTypeSchema = z.enum(["SECTION_VS_SECTION", "CAMPUS_VS_CAMPUS"]);
+export type BattleTypeValue = z.infer<typeof BattleTypeSchema>;
+
+export const BattleProblemTypeSchema = z.enum(["QUIZ", "CODING"]);
+export type BattleProblemType = z.infer<typeof BattleProblemTypeSchema>;
+
+export const BattleProblemInputSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  title: z.string().trim().min(2).max(160),
+  difficulty: DifficultySchema.default("MEDIUM"),
+  prompt: z.string().trim().max(1000).optional(),
+  options: z.array(z.string().trim().min(1)).min(2).max(6).optional(),
+  correctOptionIndex: z.number().int().min(0).max(5).optional(),
+});
+
+export type BattleProblemItem = z.infer<typeof BattleProblemInputSchema>;
+
+export const CreateBattleRequestSchema = z.object({
+  title: z.string().trim().min(3).max(140),
+  battleType: BattleTypeSchema,
+  problemType: BattleProblemTypeSchema.default("CODING"),
+  ruleKey: z.string().trim().min(2).max(64).default("CODING_PROBLEM"),
+  teamTargetIds: z.array(z.string().min(1)).min(2).max(8),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+  problems: z.array(BattleProblemInputSchema).min(1).max(20),
+});
+
+export type CreateBattleRequest = z.infer<typeof CreateBattleRequestSchema>;
+
+export const SubmitBattleActionSchema = z.object({
+  problemId: z.string().trim().min(1).max(120),
+  selectedOptionIndex: z.number().int().min(0).max(5).optional(),
+  difficulty: DifficultySchema.optional(),
+});
+
+export type SubmitBattleActionRequest = z.infer<typeof SubmitBattleActionSchema>;
+
+export interface BattleTeamScoreView {
+  id: string;
+  teamKey: string;
+  teamName: string;
+  sectionId: string | null;
+  campusId: string | null;
+  eligibleCount: number;
+  participantCount: number;
+  totalXp: number;
+  submissionCount: number;
+  perParticipantAvg: number;
+  rank: number;
+  isLeading: boolean;
+}
+
+export interface BattleMvpView {
+  rank: number;
+  subjectKey: string;
+  displayName: string;
+  avatarVariant: "generic-ticket" | "train-pass";
+  isAnonymous: boolean;
+  isCurrentUser: boolean;
+  teamKey: string;
+  teamName: string;
+  xpContributed: number;
+  submissionsCount: number;
+}
+
+export interface SanitizedBattleProblem {
+  id: string;
+  title: string;
+  difficulty: Difficulty;
+  prompt?: string;
+  options?: string[];
+}
+
+export interface BattleScoreboardView {
+  id: string;
+  title: string;
+  battleType: BattleTypeValue;
+  status: "SCHEDULED" | "LIVE" | "COMPLETED";
+  problemType: BattleProblemType;
+  ruleKey: string;
+  startsAt: string;
+  endsAt: string;
+  finalizedAt: string | null;
+  normalizationFormulaExplanation: string;
+  teams: BattleTeamScoreView[];
+  mvps: BattleMvpView[];
+  problems: SanitizedBattleProblem[];
+  viewerTeamKey: string | null;
+}

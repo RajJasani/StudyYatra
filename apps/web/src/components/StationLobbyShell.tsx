@@ -95,6 +95,12 @@ export function StationLobbyShell(): JSX.Element {
                       Railway Zones
                     </Link>
                     <Link
+                      href="/battles"
+                      className="sy-ticket-btn bg-sy-hibiscus px-3 py-1.5 font-display text-xs font-extrabold text-white"
+                    >
+                      Team Battles
+                    </Link>
+                    <Link
                       href="/quiz/review"
                       className="sy-ticket-btn bg-sy-sky px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
                     >
@@ -119,6 +125,12 @@ export function StationLobbyShell(): JSX.Element {
                           className="sy-ticket-btn bg-sy-hibiscus px-3 py-1.5 font-display text-xs font-extrabold text-white"
                         >
                           Quest Studio
+                        </Link>
+                        <Link
+                          href="/faculty/battles"
+                          className="sy-ticket-btn bg-sy-mango px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                        >
+                          Battle Studio
                         </Link>
                       </>
                     ) : null}

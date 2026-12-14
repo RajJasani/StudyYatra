@@ -26,6 +26,7 @@ export interface XpAwardPayload {
   readonly streakDays?: number;
   readonly lastBonusStreakDays?: number;
   readonly questRewardXp?: number;
+  readonly battleBonusXp?: number;
   readonly topicId?: string;
 }
 
@@ -375,6 +376,19 @@ export function award(
         computedAmount = rule.amount;
       }
       reason = "Topic quest completed";
+      break;
+    }
+
+    case "BATTLE_BONUS": {
+      if (formula === "BATTLE_CONFIGURED" && payload.battleBonusXp !== undefined) {
+        if (!Number.isInteger(payload.battleBonusXp) || payload.battleBonusXp <= 0) {
+          return reject("INVALID_EVENT_PAYLOAD");
+        }
+        computedAmount = payload.battleBonusXp;
+      } else {
+        computedAmount = rule.amount;
+      }
+      reason = "Station vs Station team battle participation reward";
       break;
     }
 

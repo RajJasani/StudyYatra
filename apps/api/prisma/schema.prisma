@@ -586,30 +586,38 @@ model LeagueMembership {
 }
 
 model Battle {
-  id          String             @id @default(cuid())
-  title       String             @db.VarChar(140)
-  battleType  BattleType         @map("battle_type")
-  status      BattleStatus       @default(SCHEDULED)
-  startsAt    DateTime           @map("starts_at")
-  endsAt      DateTime           @map("ends_at")
-  createdAt   DateTime           @default(now()) @map("created_at")
-  teams       BattleTeam[]
-  submissions BattleSubmission[]
+  id             String             @id @default(cuid())
+  title          String             @db.VarChar(140)
+  battleType     BattleType         @map("battle_type")
+  status         BattleStatus       @default(SCHEDULED)
+  problemType    String             @default("CODING") @map("problem_type") @db.VarChar(16)
+  ruleKey        String             @default("CODING_PROBLEM") @map("rule_key") @db.VarChar(64)
+  problemSetJson Json               @default("[]") @map("problem_set_json")
+  createdById    String?            @map("created_by_id")
+  startsAt       DateTime           @map("starts_at")
+  endsAt         DateTime           @map("ends_at")
+  finalizedAt    DateTime?          @map("finalized_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  teams          BattleTeam[]
+  submissions    BattleSubmission[]
 
   @@index([status, startsAt, endsAt])
+  @@index([status, finalizedAt, endsAt])
   @@map("battles")
 }
 
 model BattleTeam {
-  id              String             @id @default(cuid())
-  battleId        String             @map("battle_id")
-  teamKey         String             @map("team_key") @db.VarChar(64)
-  teamName        String             @map("team_name") @db.VarChar(120)
-  sectionId       String?            @map("section_id")
-  campusId        String?            @map("campus_id")
-  totalXp         Int                @default(0) @map("total_xp")
-  submissionCount Int                @default(0) @map("submission_count")
-  updatedAt       DateTime           @updatedAt @map("updated_at")
+  id               String             @id @default(cuid())
+  battleId         String             @map("battle_id")
+  teamKey          String             @map("team_key") @db.VarChar(64)
+  teamName         String             @map("team_name") @db.VarChar(120)
+  sectionId        String?            @map("section_id")
+  campusId         String?            @map("campus_id")
+  eligibleCount    Int                @default(0) @map("eligible_count")
+  participantCount Int                @default(0) @map("participant_count")
+  totalXp          Int                @default(0) @map("total_xp")
+  submissionCount  Int                @default(0) @map("submission_count")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
   battle          Battle             @relation(fields: [battleId], references: [id], onDelete: Cascade)
   section         Section?           @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   campus          Campus?            @relation(fields: [campusId], references: [id], onDelete: SetNull)

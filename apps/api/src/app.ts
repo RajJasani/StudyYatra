@@ -16,6 +16,7 @@ import {
 import type { ReadinessProbes } from "./lib/probes.js";
 import { registerDefaultDenyAuthGuard } from "./plugins/authGuard.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerBattleRoutes } from "./routes/battles.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerLeaderboardRoutes } from "./routes/leaderboards.js";
@@ -23,6 +24,12 @@ import { registerProtectedRoutes } from "./routes/protected.js";
 import { registerQuizRoutes } from "./routes/quiz.js";
 import { AuthService } from "./services/authService.js";
 import { BadgeEngine } from "./services/badgeEngine.js";
+import {
+  BattleBatchIngestionWorker,
+  MemoryBattleStreamBackend,
+  RedisBattleStreamBackend,
+} from "./services/battleIngestionQueue.js";
+import { BattleService } from "./services/battleService.js";
 import { DailyQuizService } from "./services/dailyQuizService.js";
 import {
   LeaderboardService,
@@ -72,6 +79,8 @@ export interface AppServices {
   leagueService: LeagueService;
   leaderboardService: LeaderboardService;
   realtimeHub: RealtimeHub;
+  battleService: BattleService;
+  battleBatchWorker: BattleBatchIngestionWorker;
 }
 
 class MemorySortedSetFallback implements LeaderboardRedisStore {
@@ -265,6 +274,33 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     ...(redisClient ? { redisClient } : {}),
     ...(enableLogger ? { logger: app.log } : {}),
   });
+  const battleBackend = redisClient
+    ? new RedisBattleStreamBackend(redisClient)
+    : new MemoryBattleStreamBackend();
+  const battleBatchWorker = new BattleBatchIngestionWorker(
+    prisma,
+    battleBackend,
+    (battleIds) => {
+      for (const bId of battleIds) {
+        realtimeHub.scheduleBattleBroadcast(bId);
+      }
+    },
+    enableLogger ? app.log : undefined,
+  );
+  const battleService = new BattleService(
+    prisma,
+    rulesService,
+    xpLedger,
+    battleBatchWorker,
+    notificationService,
+    (battleId) => realtimeHub.scheduleBattleBroadcast(battleId),
+    (battleId, scoreboard) => realtimeHub.emitBattleClosed(battleId, scoreboard),
+    enableLogger ? app.log : undefined,
+  );
+  realtimeHub.setBattleScoreboardProvider((battleId) =>
+    battleService.getBattleScoreboard(battleId, null),
+  );
+  battleBatchWorker.start(150);
 
   xpLedger.setOnXpAwarded(async (xpEvent) => {
     await streakService.recordQualifyingAction({
@@ -291,9 +327,12 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     leagueService,
     leaderboardService,
     realtimeHub,
+    battleService,
+    battleBatchWorker,
   } satisfies AppServices);
 
   app.addHook("onClose", async () => {
+    await battleBatchWorker.stop();
     await realtimeHub.close();
   });
 
@@ -340,6 +379,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     prisma,
     leagueService,
     leaderboardService,
+  });
+  await registerBattleRoutes(app, {
+    prisma,
+    battleService,
+    rulesService,
   });
 
   return app;

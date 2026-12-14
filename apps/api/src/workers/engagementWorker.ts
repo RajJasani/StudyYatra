@@ -1,12 +1,13 @@
 import { Queue, Worker, type Job } from "bullmq";
 import type { FastifyBaseLogger } from "fastify";
+import type { BattleService } from "../services/battleService.js";
 import type { LeagueService } from "../services/leagueService.js";
 import type { StreakService } from "../services/streakService.js";
 
 export const ENGAGEMENT_QUEUE_NAME = "studyyatra-engagement";
 
 export type EngagementJobType =
-  "RECONCILE_STREAKS" | "DISPATCH_NUDGES_REMINDERS" | "WEEKLY_LEAGUE_ROLLOVER";
+  "RECONCILE_STREAKS" | "DISPATCH_NUDGES_REMINDERS" | "WEEKLY_LEAGUE_ROLLOVER" | "SYNC_BATTLES";
 
 export interface EngagementJobData {
   type: EngagementJobType;
@@ -16,12 +17,16 @@ export async function processEngagementJob(
   streakService: StreakService,
   jobData: EngagementJobData,
   leagueService?: LeagueService,
+  battleService?: BattleService,
 ): Promise<unknown> {
   if (jobData.type === "RECONCILE_STREAKS") {
     return streakService.reconcileStreaks();
   }
   if (jobData.type === "WEEKLY_LEAGUE_ROLLOVER" && leagueService) {
     return leagueService.runWeeklyLeagueRollover();
+  }
+  if (jobData.type === "SYNC_BATTLES" && battleService) {
+    return battleService.syncScheduledAndExpiredBattles();
   }
   return streakService.sendScheduledRemindersAndNudges();
 }
@@ -37,6 +42,7 @@ export async function startEngagementWorkerAndSchedules(
   streakService: StreakService,
   logger?: FastifyBaseLogger,
   leagueService?: LeagueService,
+  battleService?: BattleService,
 ): Promise<EngagementSchedulerHandle> {
   const queue = new Queue<EngagementJobData>(ENGAGEMENT_QUEUE_NAME, {
     connection: { url: redisUrl },
@@ -72,10 +78,20 @@ export async function startEngagementWorkerAndSchedules(
     },
   );
 
+  // Every minute: activate scheduled battles at startsAt & finalize completed battles at endsAt.
+  await queue.upsertJobScheduler(
+    "minute-sync-battles",
+    { pattern: "* * * * *" },
+    {
+      name: "minute-sync-battles",
+      data: { type: "SYNC_BATTLES" },
+    },
+  );
+
   const worker = new Worker<EngagementJobData>(
     ENGAGEMENT_QUEUE_NAME,
     async (job: Job<EngagementJobData>) => {
-      return processEngagementJob(streakService, job.data, leagueService);
+      return processEngagementJob(streakService, job.data, leagueService, battleService);
     },
     {
       connection: { url: redisUrl },
