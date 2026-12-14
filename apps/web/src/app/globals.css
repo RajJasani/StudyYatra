@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sy-cream: #fff6e5;
+  --sy-saffron: #ff9f1c;
+  --sy-teal: #0fa3b1;
+  --sy-mango: #ffd23f;
+  --sy-hibiscus: #ef476f;
+  --sy-sky: #6ec6ff;
+  --sy-ink: #1d2b53;
+}
+
+html,
+body {
+  background-color: var(--sy-cream);
+  color: var(--sy-ink);
+  color-scheme: light;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sy-ticket-btn {
+  border: 2.5px solid #1d2b53;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0px #1d2b53;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.sy-ticket-btn:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #1d2b53;
+}
+
+.sy-ticket-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #1d2b53;
+}

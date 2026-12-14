@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist
+.next
+out
+coverage
+*.tsbuildinfo
+
+# Logs & OS
+logs
+*.log
+.DS_Store
+
+# Prisma generated client if placed outside node_modules
+apps/api/prisma/*.db

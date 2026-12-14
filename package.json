@@ -1,0 +1,33 @@
+{
+  "name": "studyyatra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StudyYatra — Gamified learning platform for MSOT students",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "setup": "pnpm install && pnpm --filter @studyyatra/api db:generate && pnpm --filter @studyyatra/api db:migrate && pnpm --filter @studyyatra/api db:seed",
+    "dev": "pnpm --parallel --filter @studyyatra/api --filter @studyyatra/web dev",
+    "build:packages": "pnpm --filter @studyyatra/shared build && pnpm --filter @studyyatra/xp-engine build",
+    "test": "pnpm build:packages && pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint && prettier --check .",
+    "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
+    "build": "pnpm -r --if-present build",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@next/eslint-plugin-next": "^15.2.3",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "husky": "^9.1.7",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}

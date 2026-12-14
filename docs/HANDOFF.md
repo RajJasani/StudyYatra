@@ -1,24 +1,32 @@
 # StudyYatra — Handoff
 
 ## Completed
-- Created [`/docs/PROJECT_BRIEF.md`](./PROJECT_BRIEF.md) with the complete StudyYatra brief in structured form (Principles, Must-Have Features, Stretch Goals, XP Economy, Design Rules, Scale Requirements, Testing Evidence, Deliverables, Judging Weights).
-- Created [`/docs/DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) defining the StudyYatra train-journey metaphor, light-first palette (`#FFF6E5`, `#FF9F1C`, `#0FA3B1`, `#FFD23F`, `#EF476F`, `#6EC6FF`, `#1D2B53`), typography (`Baloo 2` + `Nunito`), ticket-style perforated cards, hard offset shadows, doodle icons, sticker badges, and forbidden patterns.
-- Created [`/docs/DECISIONS.md`](./DECISIONS.md) capturing the foundational product, design, and engineering rules.
-- Initialized Git repository on `main` linked to `https://github.com/RajJasani/StudyYatra.git` (`origin`) and synced documentation commits.
-- Created [`/docs/HANDOFF.md`](./HANDOFF.md) (this document).
+
+- Created [`/docs/PROJECT_BRIEF.md`](./PROJECT_BRIEF.md), [`/docs/DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`/docs/DECISIONS.md`](./DECISIONS.md), and [`/docs/HANDOFF.md`](./HANDOFF.md).
+- Initialized Git repository on `main` linked to `https://github.com/RajJasani/StudyYatra.git` (`origin`).
+- Scaffolded the `pnpm` monorepo (`pnpm@12.29.0`):
+  - `packages/shared`: Shared Zod schemas and types (`ApiErrorResponseSchema`, `HealthResponseSchema`, `ReadinessResponseSchema`, `TicketClassSchema`, `XpActionTypeSchema`) with 3 unit tests.
+  - `packages/xp-engine`: Pure TypeScript XP engine (`evaluateXpGrant`, `getTicketClassForKm`) with zero I/O (`types: []` in `tsconfig.json` + ESLint `no-restricted-imports` rule) and 4 unit tests.
+  - `apps/api`: Stateless Fastify + TypeScript + Zod + pino API with fail-fast boot env validation (`parseEnv` / `loadEnvOrExit`), Prisma Postgres schema (`platform_settings`), initial SQL migration (`20261214000000_init`), idempotent `prisma/seed.ts`, `/healthz`, `/readyz` (probing Postgres + Redis), global error handler & 404 handler returning `ApiErrorResponse`, and 6 unit/integration tests.
+  - `apps/web`: Next.js 14 App Router (`output: "standalone"`), strict TypeScript, Tailwind CSS with StudyYatra palette (`#FFF6E5`, `#FF9F1C`, `#0FA3B1`, `#FFD23F`, `#EF476F`, `#6EC6FF`, `#1D2B53`), `Baloo 2` + `Nunito`, Framer Motion, perforated `TicketCard` + custom SVG doodles, `ErrorBoundary`, themed `not-found` (404) and `error` / `global-error` (500) pages, PWA `manifest.webmanifest`, PNG icons (`192x192`, `512x512`), `sw.js`, and 3 React Testing Library tests.
+  - `infra`: `infra/docker-compose.yml` (`postgres`, `redis`, `api`, `web`, `nginx`), `infra/nginx/nginx.conf`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, root `docker-compose.yml` (`include`), and documented `.env.example`.
+  - Tooling & CI: ESLint 9 flat config, Prettier, Husky `.husky/pre-commit` (`pnpm lint && pnpm typecheck && pnpm test`), GitHub Actions `.github/workflows/ci.yml`, and root scripts (`setup`, `dev`, `test`, `lint`, `typecheck`, `build`).
+- Verified gate: `pnpm lint`, `pnpm typecheck`, `pnpm test` (16/16 passing), and `pnpm build` (all passing), plus verified `node apps/api/dist/server.js` fails fast when `DATABASE_URL`/`REDIS_URL` are missing.
 
 ## Decisions
+
 - **GitHub repository:** All project changes are committed and pushed to `https://github.com/RajJasani/StudyYatra` (`origin/main`).
-- **Single server-side XP engine:** All XP rules, caps, streak/chai-break calculations, daily limits, and faculty overrides will execute exclusively in a single server-side engine backed by DB-stored admin-configurable rules—never in client code.
-- **No placeholder/mock code in production paths:** All production handlers, services, and UI views must use real persisted logic and domain data.
-- **Tests alongside code:** Every feature and rule change must ship with automated tests written alongside the implementation, verified by gate commands before handoff.
-- **Visual identity locked:** StudyYatra train-journey theme (`Baloo 2` + `Nunito`, warm cream `#FFF6E5` light canvas, ticket cards, hard offset shadows) with strict ban on purple-blue gradients, glassmorphism, generic stock illustrations, and lorem ipsum.
+- **Monorepo stack & stateless API (`DEC-004`):** Next.js 14 + Fastify + Prisma/Postgres + Redis + Nginx, with pure zero-I/O `@studyyatra/xp-engine` and consistent `ApiErrorResponse` envelope.
+- **Single server-side XP engine:** All XP rules, caps, streak/chai-break calculations, daily limits, and faculty overrides execute exclusively server-side—never in client code.
+- **No placeholder/mock code in production paths:** All production handlers, services, and UI views use real persisted logic and domain data.
+- **Tests alongside code:** Every feature and rule change ships with automated tests verified by the gate before handoff.
 
 ## Open issues
-- Tech stack selection (backend framework, database, real-time transport for 300-submitter team battles under 2s scoreboard updates, frontend framework, and load-test tooling) is not yet decided.
-- Schema design for the DB-driven XP rules engine, immutable XP ledger, league bucketing (~20 similar-level students), anonymous alias mapping, and audit logs needs to be finalized before implementation.
-- Gate commands (lint, typecheck, unit/integration tests, build) will be defined once the repository scaffold is initialized.
+
+- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed (`docker` in `~/.local/bin/docker` is a shim script, not a Docker daemon), so `docker compose up --build` and live `prisma migrate deploy` / `prisma db seed` against a running Postgres + Redis instance have not been executed locally yet (verify in an environment with Docker/Postgres/Redis running).
+- Domain Prisma schema (users, campuses, batches, XP rules, immutable XP ledger, quizzes, streaks, leagues, team battles, audit logs) and application features are intentionally not built yet.
 
 ## Next step
-1. Choose and document the application stack and architecture in [`/docs/DECISIONS.md`](./DECISIONS.md) (targeting 1,000+ students across 4 campuses and 300 simultaneous team-battle submitters with < 2s scoreboard updates).
-2. Produce the Game Design Document (max 3 pages) and finalize the database schema + server-side XP engine specification before writing app code.
+
+1. Design and migrate the StudyYatra Prisma schema (`Campus`, `Student`, `XpRule`, `XpLedgerEntry`, `DailyQuiz`, `Streak`, `League`, `TeamBattle`, `AuditLog`).
+2. Implement the complete DB-driven server-side XP engine inside `packages/xp-engine` + API service layer with scripted 10-student and anti-gaming test suites.
