@@ -15,14 +15,17 @@ import {
 } from "./lib/errors.js";
 import type { ReadinessProbes } from "./lib/probes.js";
 import { registerDefaultDenyAuthGuard } from "./plugins/authGuard.js";
+import { registerAdminDashboardRoutes } from "./routes/adminDashboard.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerBattleRoutes } from "./routes/battles.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
+import { registerFacultyDashboardRoutes } from "./routes/facultyDashboard.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerIntegrityRoutes } from "./routes/integrity.js";
 import { registerLeaderboardRoutes } from "./routes/leaderboards.js";
 import { registerProtectedRoutes } from "./routes/protected.js";
 import { registerQuizRoutes } from "./routes/quiz.js";
+import { AdminControlService } from "./services/adminControlService.js";
 import { AntiGamingService } from "./services/antiGamingService.js";
 import { AuthService } from "./services/authService.js";
 import { BadgeEngine } from "./services/badgeEngine.js";
@@ -38,6 +41,7 @@ import {
   type CodingPlatformClient,
 } from "./services/codingVerificationService.js";
 import { DailyQuizService } from "./services/dailyQuizService.js";
+import { DashboardAggregationService } from "./services/dashboardAggregationService.js";
 import {
   LeaderboardService,
   RedisSortedSetStore,
@@ -92,6 +96,8 @@ export interface AppServices {
   antiGaming: AntiGamingService;
   codingVerification: CodingVerificationService;
   xpLedger: XpLedgerService;
+  dashboardAggregation: DashboardAggregationService;
+  adminControl: AdminControlService;
 }
 
 class MemorySortedSetFallback implements LeaderboardRedisStore {
@@ -322,6 +328,20 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     antiGaming,
     enableLogger ? app.log : undefined,
   );
+  const dashboardAggregation = new DashboardAggregationService(
+    prisma,
+    resolvedCache,
+    notificationService,
+    enableLogger ? app.log : undefined,
+    env.DEFAULT_TIMEZONE,
+  );
+  const adminControl = new AdminControlService(
+    prisma,
+    rulesService,
+    probes,
+    dashboardAggregation,
+    enableLogger ? app.log : undefined,
+  );
 
   xpLedger.setOnXpAwarded(async (xpEvent) => {
     await streakService.recordQualifyingAction({
@@ -336,6 +356,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       occurredAt: xpEvent.occurredAt,
     });
     realtimeHub.scheduleLeaderboardBroadcast(dirtyRooms);
+    await dashboardAggregation.invalidateCache();
   });
 
   xpLedger.setOnXpVoided(async (voided) => {
@@ -345,6 +366,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       title: "Route Adjustment Recorded",
       body: `A faculty review adjusted entry (${voided.ruleKey}, ${voided.amount} km). Note: ${voided.voidReason}. Your other verified kilometres and official academic grades remain unchanged.`,
     });
+    await dashboardAggregation.invalidateCache();
   });
 
   const questionBank = new QuestionBankService(prisma);
@@ -362,6 +384,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     antiGaming,
     codingVerification,
     xpLedger,
+    dashboardAggregation,
+    adminControl,
   } satisfies AppServices);
 
   app.addHook("onClose", async () => {
@@ -420,9 +444,18 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     rulesService,
   });
   await registerIntegrityRoutes(app, {
+    prisma,
     xpLedger,
     antiGaming,
     codingVerification,
+    dashboardAggregation,
+  });
+  await registerFacultyDashboardRoutes(app, {
+    dashboardAggregation,
+  });
+  await registerAdminDashboardRoutes(app, {
+    adminControl,
+    dashboardAggregation,
   });
 
   return app;

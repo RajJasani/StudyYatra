@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import {
   RequestCodingTokenSchema,
   ResolveIntegrityFlagSchema,
@@ -9,21 +10,24 @@ import {
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { UnauthorizedError } from "../lib/errors.js";
-import { requireRole } from "../plugins/authGuard.js";
+import { ForbiddenError, NotFoundError, UnauthorizedError } from "../lib/errors.js";
+import { assertFacultySectionAccess, requireRole } from "../plugins/authGuard.js";
 import type { AntiGamingService } from "../services/antiGamingService.js";
 import type { CodingVerificationService } from "../services/codingVerificationService.js";
+import type { DashboardAggregationService } from "../services/dashboardAggregationService.js";
 import type { XpLedgerService } from "../services/xpLedgerService.js";
 
 export async function registerIntegrityRoutes(
   app: FastifyInstance,
   params: {
+    prisma?: PrismaClient;
     xpLedger: XpLedgerService;
     antiGaming: AntiGamingService;
     codingVerification: CodingVerificationService;
+    dashboardAggregation?: DashboardAggregationService;
   },
 ): Promise<void> {
-  const { xpLedger, antiGaming, codingVerification } = params;
+  const { prisma, xpLedger, antiGaming, codingVerification, dashboardAggregation } = params;
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
 
   // --- Student XP Ledger History (includes neutral notices for voided rows) ---
@@ -124,11 +128,31 @@ export async function registerIntegrityRoutes(
     },
     async (request) => {
       if (!request.authUser) throw new UnauthorizedError("Authentication required");
+      if (prisma && request.authUser.role === "FACULTY") {
+        const target = await prisma.xpEvent.findUnique({
+          where: { id: request.params.id },
+          select: { id: true, userId: true },
+        });
+        if (!target) {
+          throw new NotFoundError(`XP event '${request.params.id}' not found.`);
+        }
+        const student = await prisma.user.findUnique({
+          where: { id: target.userId },
+          select: { sectionId: true },
+        });
+        if (!student?.sectionId) {
+          throw new ForbiddenError("You can only void XP events for your assigned sections.");
+        }
+        assertFacultySectionAccess(request.authUser, student.sectionId);
+      }
       await xpLedger.voidXpEvent({
         eventId: request.params.id,
         voidedById: request.authUser.id,
         voidReason: request.body.voidReason,
       });
+      if (dashboardAggregation) {
+        await dashboardAggregation.invalidateCache();
+      }
       return { voided: true, eventId: request.params.id };
     },
   );
@@ -185,6 +209,9 @@ export async function registerIntegrityRoutes(
         status: request.body.status,
         resolutionNote: request.body.resolutionNote,
       });
+      if (dashboardAggregation) {
+        await dashboardAggregation.invalidateCache();
+      }
       return { flag };
     },
   );

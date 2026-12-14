@@ -115,6 +115,12 @@ export function StationLobbyShell(): JSX.Element {
                     {user.role === "FACULTY" || user.role === "ADMIN" ? (
                       <>
                         <Link
+                          href="/faculty/dashboard"
+                          className="sy-ticket-btn bg-sy-saffron px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                        >
+                          Stationmaster Desk
+                        </Link>
+                        <Link
                           href="/faculty/questions"
                           className="sy-ticket-btn bg-sy-teal px-3 py-1.5 font-display text-xs font-extrabold text-white"
                         >
@@ -138,6 +144,14 @@ export function StationLobbyShell(): JSX.Element {
                         >
                           Integrity Audit
                         </Link>
+                        {user.role === "ADMIN" ? (
+                          <Link
+                            href="/admin/dashboard"
+                            className="sy-ticket-btn bg-sy-sky px-3 py-1.5 font-display text-xs font-extrabold text-sy-ink"
+                          >
+                            Control Tower
+                          </Link>
+                        ) : null}
                       </>
                     ) : null}
                     <button

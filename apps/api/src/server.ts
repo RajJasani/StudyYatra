@@ -50,6 +50,7 @@ async function start(): Promise<void> {
     app.log,
     engagementServices.leagueService,
     engagementServices.battleService,
+    engagementServices.dashboardAggregation,
   );
 
   redis.on("error", (error: unknown) => {

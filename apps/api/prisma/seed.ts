@@ -1073,7 +1073,156 @@ async function main(): Promise<void> {
     await prisma.freezeToken.createMany({ data: freezeData });
   }
 
-  // 12. Initial Weekly Railway Zone brackets (~20 similar-level students per zone)
+  // 12b. Seed Historical Daily Quiz Attempts, Answers & Struggling Topic Distribution
+  const existingQuizCount = await prisma.quizAttempt.count();
+  if (existingQuizCount === 0) {
+    const approvedQuestions = await prisma.question.findMany({
+      where: { status: "APPROVED" },
+      include: { topic: { select: { id: true, courseId: true, weekNumber: true } } },
+    });
+    const questionsByCourseWeek = new Map<string, typeof approvedQuestions>();
+    for (const q of approvedQuestions) {
+      const k = `${q.topic.courseId}:${q.topic.weekNumber}`;
+      const list = questionsByCourseWeek.get(k) ?? [];
+      list.push(q);
+      questionsByCourseWeek.set(k, list);
+    }
+
+    const dailyQuizRule = DEFAULT_XP_RULES.find((r) => r.key === "DAILY_QUIZ");
+    const quizXpEvents: Prisma.XpEventCreateManyInput[] = [];
+
+    if (dailyQuizRule) {
+      for (let idx = 0; idx < students.length; idx += 1) {
+        const student = students[idx];
+        if (!student) continue;
+        // Skip silent 5+ day students on recent quiz history so 5+ day filter stays realistic
+        if (idx % 20 === 19) continue;
+
+        const course = idx % 2 === 0 ? pythonCourse : dsaCourse;
+        const quizDate = utcDateOnly(idx % 6);
+        const targetWeeks = [1, 2, 3, 4];
+        const pickedQuestions = targetWeeks
+          .flatMap((w) => questionsByCourseWeek.get(`${course.id}:${w}`)?.slice(0, 1) ?? [])
+          .slice(0, 4);
+
+        if (pickedQuestions.length === 0) continue;
+
+        let correctCount = 0;
+        const answerPayload = pickedQuestions.map((q, qIdx) => {
+          // Deliberately make Week 4 (e.g. Recursion / Functions) harder (~40-45% accuracy)
+          const weekNum = q.topic.weekNumber;
+          const isCorrect =
+            weekNum === 4
+              ? (idx + qIdx) % 5 < 2
+              : weekNum === 3
+                ? (idx + qIdx) % 3 !== 0
+                : (idx + qIdx) % 6 !== 0;
+          if (isCorrect) correctCount += 1;
+          return {
+            questionId: q.id,
+            userId: student.id,
+            selectedIndex: isCorrect ? q.correctOptionIndex : (q.correctOptionIndex + 1) % 4,
+            isCorrect,
+            responseTimeMs: 4200 + ((idx * 350 + qIdx * 900) % 7000),
+            copyPasteDetected: false,
+            answeredAt: new Date(quizDate.getTime() + 10 * 3600_000 + qIdx * 15_000),
+          };
+        });
+
+        await prisma.quizAttempt.create({
+          data: {
+            userId: student.id,
+            courseId: course.id,
+            quizDate,
+            questionCount: pickedQuestions.length,
+            questionIdsJson: pickedQuestions.map((q) => q.id),
+            correctCount,
+            startedAt: new Date(quizDate.getTime() + 10 * 3600_000),
+            completedAt: new Date(quizDate.getTime() + 10 * 3600_000 + 90_000),
+            answers: {
+              create: answerPayload,
+            },
+          },
+        });
+
+        const sourceRef = `${course.code}-${quizDate.toISOString().slice(0, 10)}`;
+        const quizDecision = award(
+          {
+            userId: student.id,
+            ruleKey: "DAILY_QUIZ",
+            sourceType: "DAILY_QUIZ",
+            sourceId: sourceRef,
+            verifiedSource: true,
+            payload: { correctCount, totalQuestions: pickedQuestions.length },
+          },
+          dailyQuizRule,
+          { actionsCompletedToday: 0, duplicateSourceExists: false },
+        );
+        if (quizDecision.awarded) {
+          quizXpEvents.push({
+            userId: student.id,
+            ruleKey: "DAILY_QUIZ",
+            sourceType: "DAILY_QUIZ",
+            sourceId: sourceRef,
+            amount: quizDecision.amount,
+            status: "ACTIVE",
+            metadata: { correctCount, totalQuestions: pickedQuestions.length },
+            createdAt: new Date(quizDate.getTime() + 10 * 3600_000 + 90_000),
+          });
+        }
+      }
+
+      if (quizXpEvents.length > 0) {
+        await prisma.xpEvent.createMany({ data: quizXpEvents, skipDuplicates: true });
+      }
+    }
+
+    // Add 2 AI-generated DRAFT questions awaiting Faculty approval
+    const draftTopic = recursionTopic ?? seededTopics[0];
+    if (draftTopic) {
+      await prisma.question.createMany({
+        data: [
+          {
+            topicId: draftTopic.id,
+            difficulty: "MEDIUM",
+            language: "en",
+            prompt: "Which base case prevents infinite recursion when computing factorial(n)?",
+            optionsJson: [
+              "n <= 1 returning 1",
+              "n == 100 returning 0",
+              "n < -1 returning -1",
+              "No base case needed",
+            ],
+            correctOptionIndex: 0,
+            explanation: "A base case of n <= 1 stops recursive calls at 0! = 1 and 1! = 1.",
+            status: "DRAFT",
+            source: "AI",
+            createdById: leadFaculty2.id,
+          },
+          {
+            topicId: draftTopic.id,
+            difficulty: "HARD",
+            language: "hinglish",
+            prompt: "Call stack overflow kab trigger hota hai recursive function mein?",
+            optionsJson: [
+              "Jab base case reach na ho aur frames stack limit exceed kar dein",
+              "Jab return value integer ho",
+              "Jab function mein sirf 1 parameter ho",
+              "Jab loop 2 baar chale",
+            ],
+            correctOptionIndex: 0,
+            explanation: "Missing or unreachable base case fills the call stack.",
+            explanationHinglish: "Agar base case hit na ho toh call stack bhar jaata hai.",
+            status: "DRAFT",
+            source: "AI",
+            createdById: leadFaculty2.id,
+          },
+        ],
+      });
+    }
+  }
+
+  // 12c. Initial Weekly Railway Zone brackets (~20 similar-level students per zone)
   const leagueService = new LeagueService(prisma);
   await leagueService.runWeeklyLeagueRollover();
 
@@ -1113,6 +1262,15 @@ async function main(): Promise<void> {
       });
     }
   }
+
+  // 14. Refresh Dashboard Materialized Views so analytics reflect all seeded history
+  await prisma.$executeRawUnsafe(
+    'REFRESH MATERIALIZED VIEW CONCURRENTLY "mv_section_daily_activity"',
+  );
+  await prisma.$executeRawUnsafe(
+    'REFRESH MATERIALIZED VIEW CONCURRENTLY "mv_section_topic_accuracy"',
+  );
+  await prisma.$executeRawUnsafe('REFRESH MATERIALIZED VIEW CONCURRENTLY "mv_student_xp_summary"');
 }
 
 main()

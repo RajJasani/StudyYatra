@@ -623,3 +623,190 @@ export const ResolveIntegrityFlagSchema = z.object({
   status: z.enum(["REVIEWED", "DISMISSED", "VOIDED"]),
   resolutionNote: z.string().trim().min(3).max(400),
 });
+
+export const FacultyNudgeRequestSchema = z.object({
+  customMessage: z.string().trim().min(5).max(320).optional(),
+});
+
+export const AdminPreviewXpRuleSchema = z.object({
+  amount: z.number().int().min(0).max(500),
+  formula: z.string().trim().max(160).nullable(),
+  dailyCap: z.number().int().min(1).max(100).nullable(),
+  perSourceUnique: z.boolean(),
+  enabled: z.boolean(),
+});
+
+export const AdminUpdateXpRuleSchema = AdminPreviewXpRuleSchema.extend({
+  reason: z.string().trim().min(3, "Reason is required for audit trail").max(400),
+});
+
+export const AdminUpdateQuestSchema = z.object({
+  title: z.string().trim().min(3).max(140).optional(),
+  description: z.string().trim().min(5).max(500).optional(),
+  targetCount: z.number().int().min(1).max(500).optional(),
+  rewardXp: z.number().int().min(5).max(500).optional(),
+  active: z.boolean().optional(),
+  reason: z.string().trim().min(3).max(400),
+});
+
+export const AdminUpdateUserSchema = z.object({
+  role: UserRoleSchema.optional(),
+  campusId: z.string().min(1).nullable().optional(),
+  sectionId: z.string().min(1).nullable().optional(),
+  assignedSectionIds: z.array(z.string().min(1)).max(24).optional(),
+  optOutLeaderboard: z.boolean().optional(),
+  unlockAccount: z.boolean().optional(),
+  verifyEmail: z.boolean().optional(),
+  reason: z.string().trim().min(3, "Audit reason required").max(400),
+});
+
+export type TopicHeatStatus = "STRUGGLING" | "CAUTION" | "STEADY" | "SMOOTH" | "NO_DATA";
+
+export interface FacultySectionSummary {
+  id: string;
+  code: string;
+  name: string;
+  campusCode: string;
+  studentCount: number;
+}
+
+export interface FacultyDailyActivityPoint {
+  dateKey: string;
+  activeStudents: number;
+  quizCompletions: number;
+  totalXp: number;
+}
+
+export interface TopicStruggleStation {
+  courseId: string;
+  courseCode: string;
+  routeName: string;
+  routeColor: string;
+  topicId: string;
+  weekNumber: number;
+  stationCode: string;
+  title: string;
+  totalAnswers: number;
+  correctAnswers: number;
+  accuracyPct: number | null;
+  status: TopicHeatStatus;
+}
+
+export interface SilentStudentEntry {
+  id: string;
+  name: string;
+  displayAlias: string;
+  isAnonymous: boolean;
+  sectionCode: string;
+  campusCode: string;
+  lastActiveAt: string | null;
+  daysSilent: number;
+  nudgedToday: boolean;
+}
+
+export interface FacultyVoidableXpEvent {
+  id: string;
+  userId: string;
+  studentName: string;
+  studentAlias: string;
+  isAnonymous: boolean;
+  sectionCode: string;
+  ruleKey: string;
+  sourceType: string;
+  amount: number;
+  createdAt: string;
+}
+
+export interface FacultyDashboardView {
+  generatedAt: string;
+  cacheHit: boolean;
+  aggregationSource: "MATERIALIZED_VIEW" | "DIRECT_QUERY";
+  selectedSectionId: string | null;
+  sections: FacultySectionSummary[];
+  metrics: {
+    totalStudents: number;
+    dailyActiveStudents: number;
+    dailyActivePct: number;
+    weeklyActiveStudents: number;
+    weeklyActivePct: number;
+    quizCompletionsToday: number;
+    quizCompletions7d: number;
+    quizCompletionRatePct: number;
+    silentStudentsCount: number;
+    pendingQuestionsCount: number;
+    openFlagsCount: number;
+  };
+  dailyActivitySeries: FacultyDailyActivityPoint[];
+  topicHeatmap: TopicStruggleStation[];
+  silentStudents: SilentStudentEntry[];
+  pendingQuestions: {
+    id: string;
+    prompt: string;
+    difficulty: Difficulty;
+    source: QuestionSource;
+    stationCode: string;
+    courseCode: string;
+    createdAt: string;
+  }[];
+  flaggedItems: {
+    id: string;
+    flagType: string;
+    severity: string;
+    status: string;
+    summary: string;
+    similarityScore: number | null;
+    zScore: number | null;
+    createdAt: string;
+    studentName: string | null;
+    sectionCode: string | null;
+  }[];
+  recentXpEvents: FacultyVoidableXpEvent[];
+}
+
+export interface XpRuleHistoryItem {
+  id: string;
+  ruleKey: string;
+  actorName: string;
+  reason: string | null;
+  metadata: unknown;
+  createdAt: string;
+}
+
+export interface XpRulePreviewResult {
+  ruleKey: string;
+  valid: boolean;
+  validationError: string | null;
+  historicalWindowDays: number;
+  affectedEventsCount: number;
+  affectedStudentsCount: number;
+  currentTotalXp: number;
+  projectedTotalXp: number;
+  deltaXp: number;
+  deltaPct: number;
+  scenarios: {
+    label: string;
+    currentXp: number;
+    projectedXp: number;
+    reason: string;
+  }[];
+}
+
+export interface AdminSystemHealthView {
+  checkedAt: string;
+  uptimeSeconds: number;
+  memoryRssMb: number;
+  postgres: DependencyCheck;
+  redis: DependencyCheck;
+  lastMaterializedViewRefreshAt: string | null;
+  counts: {
+    totalUsers: number;
+    students: number;
+    faculty: number;
+    xpEventsActive: number;
+    xpEventsVoided: number;
+    quizAttemptsCompleted: number;
+    openIntegrityFlags: number;
+    liveBattles: number;
+    currentWeekLeagues: number;
+  };
+}

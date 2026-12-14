@@ -38,6 +38,11 @@
   - Implemented [`CodingVerificationService`](../apps/api/src/services/codingVerificationService.ts) with real LeetCode/Codeforces/GitHub bio-token ownership proof, solved-problem checks, duplicate & 10/day cap enforcement, and faculty-verified manual approval fallback on API outage.
   - Extended [`XpLedgerService`](../apps/api/src/services/xpLedgerService.ts) with `getStudentXpHistory` and neutral `XP_ADJUSTMENT_NOTICE` student alerts upon `voidXpEvent`, added API routes in [`integrity.ts`](../apps/api/src/routes/integrity.ts), and built [`/admin/integrity`](../apps/web/src/app/admin/integrity/page.tsx).
   - Created [`/scripts/cheat-simulations/index.ts`](../scripts/cheat-simulations/index.ts) (`pnpm cheat-simulations`), generated [`/docs/test-report/anti-gaming.md`](./test-report/anti-gaming.md), and added tests in [`antiGaming.test.ts`](../apps/api/src/services/antiGaming.test.ts).
+- **Faculty Stationmaster Dashboard & Admin Control Tower (`DEC-013`):**
+  - Added PostgreSQL materialized views migration [`20261214180000_dashboard_materialized_views`](../apps/api/prisma/migrations/20261214180000_dashboard_materialized_views/migration.sql) (`mv_section_daily_activity`, `mv_section_topic_accuracy`, `mv_student_xp_summary` with concurrent unique indexes) and background `REFRESH_DASHBOARD_VIEWS` job in [`engagementWorker.ts`](../apps/api/src/workers/engagementWorker.ts).
+  - Implemented [`DashboardAggregationService`](../apps/api/src/services/dashboardAggregationService.ts) & [`facultyDashboard.ts`](../apps/api/src/routes/facultyDashboard.ts) (daily/weekly active students, quiz completion rate, struggling topics heatmap, silent 5+ day students + private 1/day non-shaming gentle nudge, pending question approvals, section-scoped anti-gaming flags & XP void access guard, and anonymous-safe CSV export).
+  - Implemented [`AdminControlService`](../apps/api/src/services/adminControlService.ts) & [`adminDashboard.ts`](../apps/api/src/routes/adminDashboard.ts) (XP rule live editor with formula validation, pre-save 7-day historical & `@studyyatra/xp-engine` scenario preview, and audit history; quest toggle/edit; league & battle overview; user role & FacultySection assignment manager; AuditLog viewer; system health + MV cache refresh).
+  - Built StudyYatra Railway Map charts ([`RailwayCharts.tsx`](../apps/web/src/components/RailwayCharts.tsx)), [`/faculty/dashboard`](../apps/web/src/app/faculty/dashboard/page.tsx), [`/admin/dashboard`](../apps/web/src/app/admin/dashboard/page.tsx), updated [`StationLobbyShell.tsx`](../apps/web/src/components/StationLobbyShell.tsx), enriched [`seed.ts`](../apps/api/prisma/seed.ts) with quiz history + drafts, and added accuracy & RBAC tests in [`dashboards.test.ts`](../apps/api/src/services/dashboards.test.ts) and [`RailwayCharts.test.tsx`](../apps/web/src/components/RailwayCharts.test.tsx).
 
 ## Decisions
 
@@ -47,13 +52,14 @@
 - **Railway Zones & Real-Time Leaderboards (`DEC-010`):** Documented 20-student zone partitioning, `processed_at` resumable Monday rollover, Redis sorted-set windows, strict anonymous sanitizer & PDF/CSV exports, and 500 ms throttled Socket.IO adapter in [`/docs/DECISIONS.md`](./DECISIONS.md).
 - **Station vs Station Team Battles (`DEC-011`):** Documented Redis stream burst ingestion, batched Postgres persistence, `perParticipantAvg` normalization, and exact deadline finalization in [`/docs/DECISIONS.md`](./DECISIONS.md).
 - **Anti-Gaming & Integrity Audit (`DEC-012`):** Documented multi-dimension quiz limits, AST-token similarity, cluster/z-score detectors, bio-token coding verification, and neutral override notices in [`/docs/DECISIONS.md`](./DECISIONS.md).
+- **Materialized-View Dashboards & Control Tower (`DEC-013`):** Documented concurrent materialized views + versioned Redis caching, section-scoped faculty access, anonymous CSV protection, and live XP rule previewing in [`/docs/DECISIONS.md`](./DECISIONS.md).
 
 ## Open issues
 
-- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so live external Postgres/Redis execution remains unverified locally (verified via `prisma validate`, `prisma migrate diff`, unit/integration suites, Next.js build, and Playwright E2E).
-- Remaining core features from `PROJECT_BRIEF.md` not yet built: student Rail Pass profile & XP history page (`/profile`), Faculty Dashboard (class engagement, struggling topics, 5+-day silent students), and final deliverables (load test results at `100/300/500` concurrent users, 2-week pilot report, Game Design Document <= 3 pages).
+- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so live external Postgres/Redis execution remains unverified locally (verified via unit/integration suites with Materialized View SQL + direct parity tests, Next.js build, and Playwright E2E).
+- Remaining core items from `PROJECT_BRIEF.md`: student Rail Pass profile & XP history page (`/profile`), load test benchmarks (`100/300/500` concurrent users reporting p95 latency and error rate), and final deliverables (Game Design Document <= 3 pages, pilot/load/test reports, README polish).
 
 ## Next step
 
-1. Implement Student Rail Pass XP history profile (`/profile`) and Faculty Dashboard (class engagement, struggling topics, 5+-day silent students).
+1. Implement Student Rail Pass XP history & profile page (`/profile`).
 2. Run load test benchmarks (`100/300/500` concurrent users) and author the remaining deliverables (Game Design Document, Test/Pilot/Load Reports).
