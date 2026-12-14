@@ -35,3 +35,38 @@
   - **Workspace:** `pnpm` monorepo with `/apps/web` (Next.js 14 App Router, strict TypeScript, Tailwind CSS, Framer Motion, PWA manifest + service worker), `/apps/api` (Fastify, Zod via `fastify-type-provider-zod`, pino logging, Prisma + Postgres, `ioredis`), `/packages/shared` (Zod schemas & shared types), `/packages/xp-engine` (pure TypeScript XP engine, zero I/O enforced by `tsconfig` and ESLint), and `/infra` (Docker Compose for `postgres`, `redis`, `api`, `web`, and `nginx` reverse proxy, included by root `docker-compose.yml`).
   - **Stateless API:** Zero in-memory user sessions; all shared state resides in PostgreSQL/Redis so API replicas scale horizontally behind Nginx.
   - **Gate Commands:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` (enforced via Husky `.husky/pre-commit` and `.github/workflows/ci.yml`).
+
+### DEC-005: Append-Only XP Ledger Schema & Index Design
+
+- **Status:** Accepted
+- **Summary:** All 29 core domain tables (`Campus`, `Section`, `User`, `Course`, `Topic`, `Assignment`, `Submission`, `AttendanceRecord`, `TestResult`, `ClubActivity`, `CodingSubmission`, `Question`, `QuizAttempt`, `QuizAnswer`, `XpEvent`, `XpRule`, `Streak`, `FreezeToken`, `Badge`, `UserBadge`, `Quest`, `QuestProgress`, `League`, `LeagueMembership`, `Battle`, `BattleTeam`, `BattleSubmission`, `AuditLog`, `Notification`) are defined in `apps/api/prisma/schema.prisma`.
+- **Append-Only Ledger & Idempotency:** `xp_events` is append-only (`ACTIVE` or `VOIDED` via faculty override with `void_reason` and `voided_by`); a student's canonical XP total is `SUM(amount)` over `ACTIVE` rows.
+- **Index Rationale:**
+  - `xp_events(user_id, rule_key, source_type, source_id)` (**UNIQUE**): Enforces strict idempotency so the same real-world action can never award XP twice even under concurrent requests.
+  - `xp_events(user_id, status, created_at)`: Covers student profile XP totals (`WHERE user_id = ? AND status = 'ACTIVE'`), XP history timelines, and voiding exclusion.
+  - `xp_events(user_id, rule_key, status, created_at)`: Covers per-day cap lookups (e.g., max 10 coding problems/day, max 3 peer helps/day, once/day quiz) over the UTC/IST day window.
+  - `xp_events(status, created_at, user_id)`: Supports weekly/monthly campus and batch leaderboard aggregations over `ACTIVE` events within a reset window.
+  - `xp_events(rule_key, created_at)`: Powers admin anti-gaming XP spike audits per rule.
+  - `users(section_id, role)`, `users(campus_id, role)`, `users(opt_out_leaderboard, campus_id)`: Supports section/campus rosters, team battle eligibility, and leaderboard opt-out filtering.
+  - `users(role, last_active_at)`: Powers the faculty dashboard alert for students silent for 5+ days (`role = 'STUDENT' AND last_active_at < threshold`).
+  - `sections(campus_id)`, `courses(faculty_id)`, `topics(course_id, week_number)`, `assignments(course_id, due_at)`: Supports faculty syllabus, week-topic quiz selection, and assignment views.
+  - `attendance_records(user_id, course_id, session_date)` (**UNIQUE**) & `(course_id, session_date, present)` & `(user_id, session_date)`: Enforces single official attendance per class session and powers faculty engagement rates.
+  - `submissions(assignment_id, user_id)` (**UNIQUE**) & `(assignment_id, on_time, submitted_at)` & `(user_id, submitted_at)`: Prevents duplicate assignment XP and powers faculty on-time submission tracking.
+  - `test_results(user_id, course_id, test_code)` (**UNIQUE**) & `(course_id, test_date)` & `(user_id, test_date)`: Enforces single official bi-weekly test record and faculty score analytics.
+  - `club_activities(user_id, club_name, activity_date)` (**UNIQUE**) & `(user_id, activity_date, verified)`: Prevents duplicate club-day claims.
+  - `coding_submissions(user_id, platform, external_problem_id)` (**UNIQUE**) & `(user_id, verified, submitted_at)`: Blocks duplicate problem claims across LeetCode/Codeforces/GitHub and accelerates daily cap checks.
+  - `questions(topic_id, status, language, difficulty)`: Enables fast daily quiz assembly filtering by syllabus week topics, `APPROVED` status, and `en`/`hi`/`hinglish` language.
+  - `quiz_attempts(user_id, quiz_date)` (**UNIQUE**) & `(quiz_date, course_id)`: Enforces once-per-day daily quiz attempts and daily participation counts.
+  - `quiz_answers(attempt_id, question_id)` (**UNIQUE**), `(question_id, is_correct)`, `(user_id, answered_at)`: Powers faculty "struggling topics" accuracy aggregation and anti-gaming response-time anomaly detection.
+  - `streaks(user_id)` (**UNIQUE**) & `(current_streak DESC)`, `freeze_tokens(user_id, used_at)`: Fast streak updates, chai-break freeze lookups, and streak bonus cycle checks.
+  - `leagues(week_start, tier, bracket_number)` (**UNIQUE**) & `(week_start, tier)`, `league_memberships(league_id, user_id)` (**UNIQUE**) & `(league_id, weekly_xp DESC)` & `(user_id, joined_at)`: Fast weekly ~20-student bracket standings and promotion/relegation resets.
+  - `battles(status, starts_at, ends_at)`, `battle_teams(battle_id, team_key)` (**UNIQUE**) & `(battle_id, total_xp DESC)`, `battle_submissions(battle_id, user_id, source_type, source_id)` (**UNIQUE**) & `(battle_id, battle_team_id, created_at)`: Supports live Station vs Station scoreboards (< 2s update) and idempotent high-concurrency battle submissions (300 simultaneous submitters).
+  - `user_badges(user_id, badge_id)` (**UNIQUE**) & `(user_id, awarded_at)`, `quests(course_id, active)`, `quest_progress(user_id, quest_id)` (**UNIQUE**) & `(user_id, completed)`: Fast badge/quest progress and profile rendering.
+  - `audit_logs(actor_id, created_at)`, `(entity_type, entity_id, created_at)`, `(action, created_at)`, `notifications(user_id, read_at, created_at)`: Fast admin/faculty audit trails and unread student notifications.
+
+### DEC-006: Config-Driven Ticket Class Curve & Admin-Editable XP Rules
+
+- **Status:** Accepted
+- **Summary:**
+  - The 6 ticket classes (`General`, `Sleeper`, `3AC`, `2AC`, `1AC`, `Rajdhani`) and their `minKm` thresholds are defined via validated configuration (`config/levels.json` / `LEVEL_CURVE_JSON` env override / `PlatformSetting`), never hardcoded inside `@studyyatra/xp-engine` functions.
+  - All 8 default XP rules live in the `xp_rules` Postgres table (`amount`, `formula`, `daily_cap`, `per_source_unique`, `enabled`) and are served through a Redis cache with immediate key invalidation on admin updates so rule changes take effect without redeploying.

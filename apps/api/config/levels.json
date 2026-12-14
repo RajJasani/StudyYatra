@@ -1,0 +1,8 @@
+[
+  { "ticketClass": "General", "minKm": 0 },
+  { "ticketClass": "Sleeper", "minKm": 250 },
+  { "ticketClass": "3AC", "minKm": 750 },
+  { "ticketClass": "2AC", "minKm": 1500 },
+  { "ticketClass": "1AC", "minKm": 3000 },
+  { "ticketClass": "Rajdhani", "minKm": 5000 }
+]

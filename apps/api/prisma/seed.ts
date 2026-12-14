@@ -1,13 +1,174 @@
 import path from "node:path";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { award, DEFAULT_XP_RULES } from "@studyyatra/xp-engine";
 import { config as loadDotenv } from "dotenv";
-import { PrismaClient } from "@prisma/client";
+import { loadLevelCurve } from "../src/config/levels.js";
 
 loadDotenv({ path: path.resolve(process.cwd(), "../../.env") });
 loadDotenv({ path: path.resolve(process.cwd(), ".env") });
 
 const prisma = new PrismaClient();
 
+const CAMPUSES = [
+  { code: "MSOT-BLR", name: "MSOT Bengaluru", city: "Bengaluru" },
+  { code: "MSOT-PUN", name: "MSOT Pune", city: "Pune" },
+  { code: "MSOT-JPR", name: "MSOT Jaipur", city: "Jaipur" },
+  { code: "MSOT-HYD", name: "MSOT Hyderabad", city: "Hyderabad" },
+] as const;
+
+const SECTION_CODES = ["SEC-A", "SEC-B", "SEC-C"] as const;
+
+const FACULTY_SEED = [
+  {
+    email: "rajesh.kulkarni@msot.studyyatra.in",
+    name: "Prof. Rajesh Kulkarni",
+    campusCode: "MSOT-BLR",
+    alias: "Kulkarni Stationmaster",
+  },
+  {
+    email: "ananya.iyer@msot.studyyatra.in",
+    name: "Dr. Ananya Iyer",
+    campusCode: "MSOT-PUN",
+    alias: "Iyer Signal Chief",
+  },
+  {
+    email: "vikramaditya.nair@msot.studyyatra.in",
+    name: "Prof. Vikramaditya Nair",
+    campusCode: "MSOT-JPR",
+    alias: "Nair Route Guard",
+  },
+  {
+    email: "meenakshi.rao@msot.studyyatra.in",
+    name: "Dr. Meenakshi Rao",
+    campusCode: "MSOT-HYD",
+    alias: "Rao Express Pilot",
+  },
+  {
+    email: "siddharth.joshi@msot.studyyatra.in",
+    name: "Prof. Siddharth Joshi",
+    campusCode: "MSOT-BLR",
+    alias: "Joshi Track Lead",
+  },
+  {
+    email: "priya.chatterjee@msot.studyyatra.in",
+    name: "Dr. Priya Chatterjee",
+    campusCode: "MSOT-PUN",
+    alias: "Chatterjee Rail Dean",
+  },
+] as const;
+
+const FIRST_NAMES = [
+  "Aarav",
+  "Vivaan",
+  "Aditya",
+  "Vihaan",
+  "Arjun",
+  "Reyansh",
+  "Muhammad",
+  "Sai",
+  "Arnav",
+  "Ayaan",
+  "Diya",
+  "Ananya",
+  "Aadhya",
+  "Pari",
+  "Myra",
+  "Sara",
+  "Ira",
+  "Navya",
+  "Riya",
+  "Meera",
+  "Karthik",
+  "Rohan",
+  "Sneha",
+  "Tanvi",
+  "Ishaan",
+] as const;
+
+const LAST_NAMES = [
+  "Sharma",
+  "Verma",
+  "Patel",
+  "Reddy",
+  "Nair",
+  "Iyer",
+  "Kulkarni",
+  "Deshmukh",
+  "Gupta",
+  "Mehta",
+  "Joshi",
+  "Chatterjee",
+  "Banerjee",
+  "Malhotra",
+  "Kapoor",
+  "Bhat",
+  "Rao",
+  "Kaur",
+  "Mishra",
+  "Agarwal",
+] as const;
+
+const RAIL_ALIASES = [
+  "Deccan Express",
+  "Konkan Passenger",
+  "Shatabdi Sprinter",
+  "Malabar Mail",
+  "Coromandel Flyer",
+  "Gomti Voyager",
+  "Mandovi Traveller",
+  "Nilgiri Railfan",
+  "Narmada Explorer",
+  "Godavari Commuter",
+] as const;
+
+const PYTHON_TOPICS = [
+  "Variables, Expressions & Primitive Types",
+  "Control Flow & Conditional Branching",
+  "Loops & Iteration Patterns",
+  "Functions, Parameters & Scope",
+  "Lists, Tuples & Slicing",
+  "Dictionaries & Sets",
+  "String Manipulation & Formatting",
+  "File Handling & CSV Processing",
+  "Object-Oriented Programming Basics",
+  "Exceptions & Defensive Coding",
+  "Modules, Virtualenvs & Standard Library",
+  "Comprehensions & Mini Automation Project",
+] as const;
+
+const DSA_TOPICS = [
+  "Asymptotic Complexity (Big-O)",
+  "Arrays, Prefix Sums & Two Pointers",
+  "Sliding Window Techniques",
+  "Recursion & Backtracking",
+  "Linked Lists & Fast/Slow Pointers",
+  "Stacks & Monotonic Patterns",
+  "Queues, Deques & Circular Buffers",
+  "Hashing & Frequency Maps",
+  "Binary Trees & Traversals",
+  "Binary Search Trees & Heaps",
+  "Graph Representations, BFS & DFS",
+  "Shortest Paths & Intro Dynamic Programming",
+] as const;
+
+function utcDate(daysAgo: number): Date {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - daysAgo, 9, 0, 0, 0),
+  );
+}
+
+function utcDateOnly(daysAgo: number): Date {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - daysAgo, 0, 0, 0, 0),
+  );
+}
+
 async function main(): Promise<void> {
+  const levelCurve = loadLevelCurve();
+
+  // 1. Platform settings (idempotent)
   const settings = [
     {
       key: "platform_name",
@@ -24,17 +185,574 @@ async function main(): Promise<void> {
       value: "1.0.0",
       description: "Server-side XP engine contract version",
     },
+    {
+      key: "level_curve",
+      value: JSON.stringify(levelCurve),
+      description: "Configured 6 ticket-class XP thresholds",
+    },
   ];
 
   for (const setting of settings) {
     await prisma.platformSetting.upsert({
       where: { key: setting.key },
-      update: {
-        value: setting.value,
-        description: setting.description,
-      },
+      update: { value: setting.value, description: setting.description },
       create: setting,
     });
+  }
+
+  // 2. Campuses (4)
+  const campusByCode = new Map<string, { id: string; code: string }>();
+  for (const c of CAMPUSES) {
+    const campus = await prisma.campus.upsert({
+      where: { code: c.code },
+      update: { name: c.name, city: c.city },
+      create: { code: c.code, name: c.name, city: c.city },
+    });
+    campusByCode.set(c.code, campus);
+  }
+
+  // 3. Sections (12 = 4 campuses x 3 sections)
+  const sections: { id: string; campusId: string; code: string }[] = [];
+  for (const c of CAMPUSES) {
+    const campus = campusByCode.get(c.code);
+    if (!campus) {
+      throw new Error(`Missing seeded campus ${c.code}`);
+    }
+    for (const secCode of SECTION_CODES) {
+      const section = await prisma.section.upsert({
+        where: {
+          campusId_code: {
+            campusId: campus.id,
+            code: secCode,
+          },
+        },
+        update: { name: `${c.city} ${secCode}`, cohortYear: 2026 },
+        create: {
+          campusId: campus.id,
+          code: secCode,
+          name: `${c.city} ${secCode}`,
+          cohortYear: 2026,
+        },
+      });
+      sections.push({ id: section.id, campusId: campus.id, code: secCode });
+    }
+  }
+
+  // 4. Admin (1)
+  const blrCampus = campusByCode.get("MSOT-BLR");
+  if (!blrCampus) {
+    throw new Error("Missing MSOT-BLR campus");
+  }
+  const admin = await prisma.user.upsert({
+    where: { email: "admin@msot.studyyatra.in" },
+    update: { name: "Dr. Kavita Deshmukh", role: "ADMIN" },
+    create: {
+      email: "admin@msot.studyyatra.in",
+      name: "Dr. Kavita Deshmukh",
+      role: "ADMIN",
+      campusId: blrCampus.id,
+      isAnonymous: false,
+      displayAlias: "Chief Rail Controller",
+      optOutLeaderboard: true,
+      lastActiveAt: new Date(),
+    },
+  });
+
+  // 5. Faculty (6)
+  const facultyUsers: { id: string; email: string }[] = [];
+  for (const f of FACULTY_SEED) {
+    const campus = campusByCode.get(f.campusCode);
+    if (!campus) {
+      throw new Error(`Missing campus ${f.campusCode}`);
+    }
+    const faculty = await prisma.user.upsert({
+      where: { email: f.email },
+      update: { name: f.name, role: "FACULTY", campusId: campus.id },
+      create: {
+        email: f.email,
+        name: f.name,
+        role: "FACULTY",
+        campusId: campus.id,
+        isAnonymous: false,
+        displayAlias: f.alias,
+        optOutLeaderboard: true,
+        lastActiveAt: new Date(),
+      },
+    });
+    facultyUsers.push({ id: faculty.id, email: faculty.email });
+  }
+
+  // 6. Default 8 XP Rules (admin-editable in DB)
+  for (const rule of DEFAULT_XP_RULES) {
+    await prisma.xpRule.upsert({
+      where: { key: rule.key },
+      update: {
+        label: rule.label,
+        amount: rule.amount,
+        formula: rule.formula,
+        dailyCap: rule.dailyCap,
+        perSourceUnique: rule.perSourceUnique,
+        enabled: rule.enabled,
+        updatedById: admin.id,
+      },
+      create: {
+        key: rule.key,
+        label: rule.label,
+        amount: rule.amount,
+        formula: rule.formula,
+        dailyCap: rule.dailyCap,
+        perSourceUnique: rule.perSourceUnique,
+        enabled: rule.enabled,
+        updatedById: admin.id,
+      },
+    });
+  }
+
+  // 7. Students (200) across the 12 sections
+  const studentSeeds: {
+    email: string;
+    name: string;
+    role: "STUDENT";
+    campusId: string;
+    sectionId: string;
+    isAnonymous: boolean;
+    displayAlias: string;
+    optOutLeaderboard: boolean;
+    lastActiveAt: Date;
+  }[] = [];
+
+  for (let i = 0; i < 200; i++) {
+    const first = FIRST_NAMES[i % FIRST_NAMES.length] ?? "Aarav";
+    const last = LAST_NAMES[Math.floor(i / FIRST_NAMES.length) % LAST_NAMES.length] ?? "Sharma";
+    const section = sections[i % sections.length];
+    if (!section) {
+      throw new Error("Missing section during student seeding");
+    }
+    const num = String(i + 1).padStart(3, "0");
+    const aliasPrefix = RAIL_ALIASES[i % RAIL_ALIASES.length] ?? "Deccan Express";
+    // Make every 20th student silent for 7 days to support faculty 5+ day silent query testing
+    const isSilent = i % 20 === 19;
+
+    studentSeeds.push({
+      email: `student.${num}@msot.studyyatra.in`,
+      name: `${first} ${last}`,
+      role: "STUDENT",
+      campusId: section.campusId,
+      sectionId: section.id,
+      isAnonymous: i % 7 === 0,
+      displayAlias: `${aliasPrefix} #${num}`,
+      optOutLeaderboard: i % 25 === 0,
+      lastActiveAt: isSilent ? utcDate(7) : utcDate(i % 3),
+    });
+  }
+
+  await prisma.user.createMany({
+    data: studentSeeds,
+    skipDuplicates: true,
+  });
+
+  const students = await prisma.user.findMany({
+    where: { role: "STUDENT" },
+    orderBy: { email: "asc" },
+    select: { id: true, email: true, sectionId: true, campusId: true, lastActiveAt: true },
+  });
+
+  // 8. Courses (2) & 12-week syllabi
+  const leadFaculty1 = facultyUsers[0];
+  const leadFaculty2 = facultyUsers[1];
+  if (!leadFaculty1 || !leadFaculty2) {
+    throw new Error("Missing seeded faculty users");
+  }
+
+  const pythonCourse = await prisma.course.upsert({
+    where: { code: "PY101" },
+    update: {
+      title: "Python Fundamentals",
+      routeName: "Python Express",
+      routeColor: "#FF9F1C",
+      facultyId: leadFaculty1.id,
+    },
+    create: {
+      code: "PY101",
+      title: "Python Fundamentals",
+      routeName: "Python Express",
+      routeColor: "#FF9F1C",
+      facultyId: leadFaculty1.id,
+    },
+  });
+
+  const dsaCourse = await prisma.course.upsert({
+    where: { code: "DS201" },
+    update: {
+      title: "Data Structures",
+      routeName: "DSA Trunk Line",
+      routeColor: "#0FA3B1",
+      facultyId: leadFaculty2.id,
+    },
+    create: {
+      code: "DS201",
+      title: "Data Structures",
+      routeName: "DSA Trunk Line",
+      routeColor: "#0FA3B1",
+      facultyId: leadFaculty2.id,
+    },
+  });
+
+  const topicRows: {
+    courseId: string;
+    weekNumber: number;
+    stationCode: string;
+    title: string;
+    description: string;
+    sortOrder: number;
+  }[] = [];
+
+  PYTHON_TOPICS.forEach((title, idx) => {
+    const week = idx + 1;
+    topicRows.push({
+      courseId: pythonCourse.id,
+      weekNumber: week,
+      stationCode: `PY-W${String(week).padStart(2, "0")}`,
+      title,
+      description: `Week ${week} station on the Python Express route: ${title}.`,
+      sortOrder: week,
+    });
+  });
+
+  DSA_TOPICS.forEach((title, idx) => {
+    const week = idx + 1;
+    topicRows.push({
+      courseId: dsaCourse.id,
+      weekNumber: week,
+      stationCode: `DS-W${String(week).padStart(2, "0")}`,
+      title,
+      description: `Week ${week} station on the DSA Trunk Line: ${title}.`,
+      sortOrder: week,
+    });
+  });
+
+  await prisma.topic.createMany({
+    data: topicRows,
+    skipDuplicates: true,
+  });
+
+  const seededTopics = await prisma.topic.findMany({
+    where: { courseId: { in: [pythonCourse.id, dsaCourse.id] } },
+    orderBy: [{ courseId: "asc" }, { weekNumber: "asc" }],
+  });
+
+  // 9. Assignments (2 per course)
+  const existingAssignments = await prisma.assignment.count();
+  if (existingAssignments === 0) {
+    const pyWeek1 = seededTopics.find((t) => t.courseId === pythonCourse.id && t.weekNumber === 1);
+    const pyWeek2 = seededTopics.find((t) => t.courseId === pythonCourse.id && t.weekNumber === 2);
+    const dsWeek1 = seededTopics.find((t) => t.courseId === dsaCourse.id && t.weekNumber === 1);
+    const dsWeek2 = seededTopics.find((t) => t.courseId === dsaCourse.id && t.weekNumber === 2);
+
+    await prisma.assignment.createMany({
+      data: [
+        {
+          courseId: pythonCourse.id,
+          topicId: pyWeek1?.id ?? null,
+          title: "PY101 Lab 1: Fare Calculator Script",
+          dueAt: utcDate(10),
+          createdById: leadFaculty1.id,
+        },
+        {
+          courseId: pythonCourse.id,
+          topicId: pyWeek2?.id ?? null,
+          title: "PY101 Lab 2: Ticket Class Router",
+          dueAt: utcDate(3),
+          createdById: leadFaculty1.id,
+        },
+        {
+          courseId: dsaCourse.id,
+          topicId: dsWeek1?.id ?? null,
+          title: "DS201 Lab 1: Complexity Benchmarks",
+          dueAt: utcDate(9),
+          createdById: leadFaculty2.id,
+        },
+        {
+          courseId: dsaCourse.id,
+          topicId: dsWeek2?.id ?? null,
+          title: "DS201 Lab 2: Two-Pointer Coach Search",
+          dueAt: utcDate(2),
+          createdById: leadFaculty2.id,
+        },
+      ],
+    });
+  }
+
+  const assignments = await prisma.assignment.findMany({
+    orderBy: { createdAt: "asc" },
+  });
+
+  // 10. Badges (Milestone, Topic Quest, Improvement, Streak)
+  const badgeSeeds = [
+    {
+      code: "FIRST_KM",
+      name: "Platform Ticket",
+      description: "Earned your first verified learning kilometres on StudyYatra.",
+      category: "MILESTONE" as const,
+      criteriaJson: { minXp: 10 },
+    },
+    {
+      code: "STREAK_7",
+      name: "Punctual Express",
+      description: "Kept your Train on Time streak alive for 7 consecutive days.",
+      category: "STREAK" as const,
+      criteriaJson: { streakDays: 7 },
+    },
+    {
+      code: "COMEBACK_CHALLENGER",
+      name: "Fast Climb Express",
+      description: "Improved quiz or test performance by 15%+ over personal baseline.",
+      category: "IMPROVEMENT" as const,
+      criteriaJson: { minImprovementPct: 15 },
+    },
+    {
+      code: "PYTHON_TERMINUS",
+      name: "Python Express Finisher",
+      description: "Completed topic quests along the Python Express route.",
+      category: "TOPIC_QUEST" as const,
+      criteriaJson: { courseCode: "PY101" },
+    },
+  ];
+
+  for (const b of badgeSeeds) {
+    await prisma.badge.upsert({
+      where: { code: b.code },
+      update: { name: b.name, description: b.description, category: b.category },
+      create: b,
+    });
+  }
+
+  // 11. Sample Questions (en / hi / hinglish) for Week 1 topics
+  const existingQuestions = await prisma.question.count();
+  if (existingQuestions === 0) {
+    const pyTopic1 = seededTopics.find((t) => t.courseId === pythonCourse.id && t.weekNumber === 1);
+    const dsTopic1 = seededTopics.find((t) => t.courseId === dsaCourse.id && t.weekNumber === 1);
+    if (pyTopic1 && dsTopic1) {
+      await prisma.question.createMany({
+        data: [
+          {
+            topicId: pyTopic1.id,
+            difficulty: "EASY",
+            language: "en",
+            prompt: "What is the type of the result of `7 // 2` in Python 3?",
+            optionsJson: ["float", "int", "str", "bool"],
+            correctOptionIndex: 1,
+            explanation:
+              "The // operator performs floor division and returns an int for integer operands.",
+            status: "APPROVED",
+            source: "MANUAL",
+            createdById: leadFaculty1.id,
+            reviewedById: leadFaculty1.id,
+          },
+          {
+            topicId: pyTopic1.id,
+            difficulty: "EASY",
+            language: "hinglish",
+            prompt: "Python mein `type(3.0)` kya return karega?",
+            optionsJson: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'double'>"],
+            correctOptionIndex: 1,
+            explanation: "Decimal point hone ki wajah se `3.0` ek `float` literal hai.",
+            status: "APPROVED",
+            source: "AI",
+            createdById: leadFaculty1.id,
+            reviewedById: leadFaculty1.id,
+          },
+          {
+            topicId: dsTopic1.id,
+            difficulty: "MEDIUM",
+            language: "en",
+            prompt: "What is the time complexity of binary search on a sorted array of size n?",
+            optionsJson: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+            correctOptionIndex: 1,
+            explanation:
+              "Binary search halves the search interval at each comparison step, taking O(log n).",
+            status: "APPROVED",
+            source: "MANUAL",
+            createdById: leadFaculty2.id,
+            reviewedById: leadFaculty2.id,
+          },
+        ],
+      });
+    }
+  }
+
+  // 12. Attendance, Submissions, Bi-Weekly Tests, Streaks, FreezeTokens, and XpEvents (idempotent)
+  const attendRule = DEFAULT_XP_RULES.find((r) => r.key === "ATTEND_CLASS");
+  const submitRule = DEFAULT_XP_RULES.find((r) => r.key === "SUBMIT_ASSIGNMENT");
+  const testRule = DEFAULT_XP_RULES.find((r) => r.key === "BIWEEKLY_TEST");
+  if (!attendRule || !submitRule || !testRule) {
+    throw new Error("Missing default XP rules");
+  }
+
+  const attendanceDates = [utcDateOnly(12), utcDateOnly(10), utcDateOnly(8), utcDateOnly(6)];
+  const attendanceData: Prisma.AttendanceRecordCreateManyInput[] = [];
+  const submissionData: Prisma.SubmissionCreateManyInput[] = [];
+  const testResultData: Prisma.TestResultCreateManyInput[] = [];
+  const streakData: Prisma.StreakCreateManyInput[] = [];
+  const freezeData: Prisma.FreezeTokenCreateManyInput[] = [];
+  const xpEventData: Prisma.XpEventCreateManyInput[] = [];
+
+  for (let idx = 0; idx < students.length; idx++) {
+    const student = students[idx];
+    if (!student) continue;
+
+    const course = idx % 2 === 0 ? pythonCourse : dsaCourse;
+    const marker = idx % 2 === 0 ? leadFaculty1 : leadFaculty2;
+
+    // 4 historical classes per student
+    for (let dIdx = 0; dIdx < attendanceDates.length; dIdx++) {
+      const sessionDate = attendanceDates[dIdx];
+      if (!sessionDate) continue;
+      // ~85% attendance; absent students receive NO negative XP
+      const present = (idx + dIdx) % 7 !== 0;
+      const sourceRef = `${course.code}-${sessionDate.toISOString().slice(0, 10)}`;
+
+      attendanceData.push({
+        userId: student.id,
+        courseId: course.id,
+        sessionDate,
+        present,
+        sourceRef,
+        recordedById: marker.id,
+      });
+
+      const decision = award(
+        {
+          userId: student.id,
+          ruleKey: "ATTEND_CLASS",
+          sourceType: "ATTENDANCE",
+          sourceId: sourceRef,
+          verifiedSource: true,
+          payload: { present },
+        },
+        attendRule,
+        { actionsCompletedToday: 0, duplicateSourceExists: false },
+      );
+
+      if (decision.awarded) {
+        xpEventData.push({
+          userId: student.id,
+          ruleKey: "ATTEND_CLASS",
+          sourceType: "ATTENDANCE",
+          sourceId: sourceRef,
+          amount: decision.amount,
+          status: "ACTIVE",
+          createdAt: sessionDate,
+        });
+      }
+    }
+
+    // 2 assignment submissions per student
+    const courseAssignments = assignments.filter((a) => a.courseId === course.id);
+    for (let aIdx = 0; aIdx < courseAssignments.length; aIdx++) {
+      const assignment = courseAssignments[aIdx];
+      if (!assignment) continue;
+      const onTime = (idx + aIdx) % 5 !== 0;
+      const submittedAt = new Date(assignment.dueAt.getTime() + (onTime ? -3600_000 : 7200_000));
+
+      submissionData.push({
+        assignmentId: assignment.id,
+        userId: student.id,
+        submittedAt,
+        onTime,
+      });
+
+      const decision = award(
+        {
+          userId: student.id,
+          ruleKey: "SUBMIT_ASSIGNMENT",
+          sourceType: "SUBMISSION",
+          sourceId: assignment.id,
+          verifiedSource: true,
+          payload: { onTime },
+        },
+        submitRule,
+        { actionsCompletedToday: 0, duplicateSourceExists: false },
+      );
+
+      if (decision.awarded) {
+        xpEventData.push({
+          userId: student.id,
+          ruleKey: "SUBMIT_ASSIGNMENT",
+          sourceType: "SUBMISSION",
+          sourceId: assignment.id,
+          amount: decision.amount,
+          status: "ACTIVE",
+          createdAt: submittedAt,
+        });
+      }
+    }
+
+    // 1 bi-weekly test result per student (scores ranging from 44% to 98%)
+    const scorePercent = 44 + ((idx * 7) % 55);
+    const testCode = `${course.code}-T1`;
+    const testDate = utcDateOnly(5);
+
+    testResultData.push({
+      userId: student.id,
+      courseId: course.id,
+      testCode,
+      title: `${course.title} Bi-Weekly Test 1`,
+      scorePercent,
+      testDate,
+      recordedById: marker.id,
+    });
+
+    const testDecision = award(
+      {
+        userId: student.id,
+        ruleKey: "BIWEEKLY_TEST",
+        sourceType: "TEST_RESULT",
+        sourceId: testCode,
+        verifiedSource: true,
+        payload: { scorePercent },
+      },
+      testRule,
+      { actionsCompletedToday: 0, duplicateSourceExists: false },
+    );
+
+    if (testDecision.awarded) {
+      xpEventData.push({
+        userId: student.id,
+        ruleKey: "BIWEEKLY_TEST",
+        sourceType: "TEST_RESULT",
+        sourceId: testCode,
+        amount: testDecision.amount,
+        status: "ACTIVE",
+        createdAt: testDate,
+      });
+    }
+
+    // Streak + 2 Chai Break freeze tokens per student
+    const currentStreak = idx % 20 === 19 ? 0 : (idx % 9) + 1;
+    streakData.push({
+      userId: student.id,
+      currentStreak,
+      longestStreak: Math.max(currentStreak, 7),
+      lastQualifiedDate: currentStreak > 0 ? utcDateOnly(0) : utcDateOnly(7),
+      bonusAwardedAtStreak: currentStreak >= 7 ? 7 : 0,
+    });
+
+    freezeData.push(
+      { userId: student.id, grantedReason: "Monthly Chai Break starter allocation" },
+      { userId: student.id, grantedReason: "Welcome aboard StudyYatra" },
+    );
+  }
+
+  await prisma.attendanceRecord.createMany({ data: attendanceData, skipDuplicates: true });
+  await prisma.submission.createMany({ data: submissionData, skipDuplicates: true });
+  await prisma.testResult.createMany({ data: testResultData, skipDuplicates: true });
+  await prisma.streak.createMany({ data: streakData, skipDuplicates: true });
+  await prisma.xpEvent.createMany({ data: xpEventData, skipDuplicates: true });
+
+  const existingFreezeCount = await prisma.freezeToken.count();
+  if (existingFreezeCount === 0) {
+    await prisma.freezeToken.createMany({ data: freezeData });
   }
 }
 

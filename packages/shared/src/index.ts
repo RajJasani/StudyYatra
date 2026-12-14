@@ -66,6 +66,46 @@ export const TICKET_CLASS_ORDER: readonly TicketClass[] = [
   "Rajdhani",
 ] as const;
 
+export const LevelCurveEntrySchema = z.object({
+  ticketClass: TicketClassSchema,
+  minKm: z.number().int().nonnegative(),
+});
+
+export type LevelCurveEntry = z.infer<typeof LevelCurveEntrySchema>;
+
+export const LevelCurveSchema = z
+  .array(LevelCurveEntrySchema)
+  .length(6)
+  .refine(
+    (entries) => {
+      const classes = entries.map((e) => e.ticketClass);
+      const hasAll = TICKET_CLASS_ORDER.every((tc, idx) => classes[idx] === tc);
+      if (!hasAll || entries[0]?.minKm !== 0) {
+        return false;
+      }
+      for (let i = 1; i < entries.length; i++) {
+        const prev = entries[i - 1];
+        const curr = entries[i];
+        if (!prev || !curr || curr.minKm <= prev.minKm) {
+          return false;
+        }
+      }
+      return true;
+    },
+    {
+      message:
+        "Level curve must list all 6 ticket classes in order starting at minKm=0 with strictly increasing thresholds",
+    },
+  );
+
+export type LevelCurve = z.infer<typeof LevelCurveSchema>;
+
+export const DifficultySchema = z.enum(["EASY", "MEDIUM", "HARD"]);
+export type Difficulty = z.infer<typeof DifficultySchema>;
+
+export const XpEventStatusSchema = z.enum(["ACTIVE", "VOIDED"]);
+export type XpEventStatus = z.infer<typeof XpEventStatusSchema>;
+
 export const XpActionTypeSchema = z.enum([
   "ATTEND_CLASS",
   "SUBMIT_ASSIGNMENT",
@@ -78,3 +118,15 @@ export const XpActionTypeSchema = z.enum([
 ]);
 
 export type XpActionType = z.infer<typeof XpActionTypeSchema>;
+
+export const XpRuleConfigSchema = z.object({
+  key: z.string().min(1).max(64),
+  label: z.string().min(1).max(120),
+  amount: z.number().int().nonnegative(),
+  formula: z.string().max(160).nullable(),
+  dailyCap: z.number().int().positive().nullable(),
+  perSourceUnique: z.boolean(),
+  enabled: z.boolean(),
+});
+
+export type XpRuleConfig = z.infer<typeof XpRuleConfigSchema>;

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   ApiErrorResponseSchema,
   HealthResponseSchema,
+  LevelCurveSchema,
   ReadinessResponseSchema,
   TICKET_CLASS_ORDER,
   TicketClassSchema,
+  XpRuleConfigSchema,
 } from "./index.js";
 
 describe("@studyyatra/shared schemas", () => {
@@ -46,5 +48,39 @@ describe("@studyyatra/shared schemas", () => {
     for (const tier of TICKET_CLASS_ORDER) {
       expect(TicketClassSchema.parse(tier)).toBe(tier);
     }
+  });
+
+  it("validates 6-tier level curves and XP rule config schemas", () => {
+    const curve = LevelCurveSchema.parse([
+      { ticketClass: "General", minKm: 0 },
+      { ticketClass: "Sleeper", minKm: 250 },
+      { ticketClass: "3AC", minKm: 750 },
+      { ticketClass: "2AC", minKm: 1500 },
+      { ticketClass: "1AC", minKm: 3000 },
+      { ticketClass: "Rajdhani", minKm: 5000 },
+    ]);
+    expect(curve).toHaveLength(6);
+
+    expect(() =>
+      LevelCurveSchema.parse([
+        { ticketClass: "General", minKm: 10 },
+        { ticketClass: "Sleeper", minKm: 250 },
+        { ticketClass: "3AC", minKm: 750 },
+        { ticketClass: "2AC", minKm: 1500 },
+        { ticketClass: "1AC", minKm: 3000 },
+        { ticketClass: "Rajdhani", minKm: 5000 },
+      ]),
+    ).toThrow();
+
+    const rule = XpRuleConfigSchema.parse({
+      key: "ATTEND_CLASS",
+      label: "Attend Class",
+      amount: 10,
+      formula: "FIXED",
+      dailyCap: null,
+      perSourceUnique: true,
+      enabled: true,
+    });
+    expect(rule.amount).toBe(10);
   });
 });

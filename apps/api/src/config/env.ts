@@ -22,6 +22,7 @@ export const EnvSchema = z.object({
       "REDIS_URL must start with redis:// or rediss://",
     ),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
+  LEVEL_CURVE_JSON: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;

@@ -7,6 +7,70 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionLanguage {
+  en
+  hi
+  hinglish
+}
+
+enum QuestionStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+}
+
+enum QuestionSource {
+  MANUAL
+  AI
+}
+
+enum XpEventStatus {
+  ACTIVE
+  VOIDED
+}
+
+enum CodingPlatform {
+  LEETCODE
+  CODEFORCES
+  GITHUB
+}
+
+enum BadgeCategory {
+  TOPIC_QUEST
+  MILESTONE
+  IMPROVEMENT
+  STREAK
+}
+
+enum LeagueMovement {
+  PROMOTED
+  STAYED
+  RELEGATED
+}
+
+enum BattleType {
+  SECTION_VS_SECTION
+  CAMPUS_VS_CAMPUS
+}
+
+enum BattleStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
 model PlatformSetting {
   key         String   @id @db.VarChar(100)
   value       String   @db.Text
@@ -14,4 +78,534 @@ model PlatformSetting {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("platform_settings")
+}
+
+model Campus {
+  id          String       @id @default(cuid())
+  code        String       @unique @db.VarChar(24)
+  name        String       @db.VarChar(120)
+  city        String       @db.VarChar(80)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  sections    Section[]
+  users       User[]
+  battleTeams BattleTeam[]
+
+  @@map("campuses")
+}
+
+model Section {
+  id          String       @id @default(cuid())
+  campusId    String       @map("campus_id")
+  code        String       @db.VarChar(24)
+  name        String       @db.VarChar(80)
+  cohortYear  Int          @map("cohort_year")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  campus      Campus       @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  users       User[]
+  battleTeams BattleTeam[]
+
+  @@unique([campusId, code])
+  @@index([campusId])
+  @@map("sections")
+}
+
+model User {
+  id                  String             @id @default(cuid())
+  email               String             @unique @db.VarChar(160)
+  name                String             @db.VarChar(120)
+  role                UserRole           @default(STUDENT)
+  campusId            String             @map("campus_id")
+  sectionId           String?            @map("section_id")
+  isAnonymous         Boolean            @default(false) @map("is_anonymous")
+  displayAlias        String             @map("display_alias") @db.VarChar(80)
+  optOutLeaderboard   Boolean            @default(false) @map("opt_out_leaderboard")
+  lastActiveAt        DateTime?          @map("last_active_at")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+  campus              Campus             @relation(fields: [campusId], references: [id])
+  section             Section?           @relation(fields: [sectionId], references: [id])
+  taughtCourses       Course[]           @relation("CourseFaculty")
+  assignmentsCreated  Assignment[]       @relation("AssignmentCreator")
+  submissions         Submission[]
+  attendanceRecords   AttendanceRecord[] @relation("StudentAttendance")
+  attendanceMarked    AttendanceRecord[] @relation("FacultyAttendanceMarker")
+  testResults         TestResult[]       @relation("StudentTestResult")
+  testResultsMarked   TestResult[]       @relation("FacultyTestMarker")
+  clubActivities      ClubActivity[]     @relation("StudentClubActivity")
+  clubVerified        ClubActivity[]     @relation("FacultyClubVerifier")
+  codingSubmissions   CodingSubmission[]
+  questionsCreated    Question[]         @relation("QuestionCreator")
+  questionsReviewed   Question[]         @relation("QuestionReviewer")
+  quizAttempts        QuizAttempt[]
+  quizAnswers         QuizAnswer[]
+  xpEvents            XpEvent[]          @relation("StudentXpEvents")
+  voidedXpEvents      XpEvent[]          @relation("FacultyXpVoider")
+  updatedXpRules      XpRule[]           @relation("AdminXpRuleUpdater")
+  streak              Streak?
+  freezeTokens        FreezeToken[]
+  badges              UserBadge[]
+  questProgress       QuestProgress[]
+  leagueMemberships   LeagueMembership[]
+  battleSubmissions   BattleSubmission[]
+  auditLogs           AuditLog[]         @relation("AuditActor")
+  notifications       Notification[]
+
+  @@index([sectionId, role])
+  @@index([campusId, role])
+  @@index([role, lastActiveAt])
+  @@index([optOutLeaderboard, campusId])
+  @@map("users")
+}
+
+model Course {
+  id                String             @id @default(cuid())
+  code              String             @unique @db.VarChar(24)
+  title             String             @db.VarChar(120)
+  routeName         String             @map("route_name") @db.VarChar(80)
+  routeColor        String             @map("route_color") @db.VarChar(16)
+  facultyId         String             @map("faculty_id")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  faculty           User               @relation("CourseFaculty", fields: [facultyId], references: [id])
+  topics            Topic[]
+  assignments       Assignment[]
+  attendanceRecords AttendanceRecord[]
+  testResults       TestResult[]
+  quizAttempts      QuizAttempt[]
+  quests            Quest[]
+
+  @@index([facultyId])
+  @@map("courses")
+}
+
+model Topic {
+  id          String       @id @default(cuid())
+  courseId    String       @map("course_id")
+  weekNumber  Int          @map("week_number")
+  stationCode String       @map("station_code") @db.VarChar(24)
+  title       String       @db.VarChar(140)
+  description String?      @db.Text
+  sortOrder   Int          @default(0) @map("sort_order")
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  assignments Assignment[]
+  questions   Question[]
+  quests      Quest[]
+
+  @@unique([courseId, weekNumber, stationCode])
+  @@index([courseId, weekNumber])
+  @@map("topics")
+}
+
+model Assignment {
+  id          String       @id @default(cuid())
+  courseId    String       @map("course_id")
+  topicId     String?      @map("topic_id")
+  title       String       @db.VarChar(160)
+  dueAt       DateTime     @map("due_at")
+  createdById String       @map("created_by_id")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic       Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  createdBy   User         @relation("AssignmentCreator", fields: [createdById], references: [id])
+  submissions Submission[]
+
+  @@index([courseId, dueAt])
+  @@map("assignments")
+}
+
+model Submission {
+  id           String     @id @default(cuid())
+  assignmentId String     @map("assignment_id")
+  userId       String     @map("user_id")
+  submittedAt  DateTime   @default(now()) @map("submitted_at")
+  onTime       Boolean    @map("on_time")
+  artifactUrl  String?    @map("artifact_url") @db.VarChar(500)
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, userId])
+  @@index([assignmentId, onTime, submittedAt])
+  @@index([userId, submittedAt])
+  @@map("submissions")
+}
+
+model AttendanceRecord {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  courseId     String   @map("course_id")
+  sessionDate  DateTime @map("session_date") @db.Date
+  present      Boolean
+  sourceRef    String   @map("source_ref") @db.VarChar(100)
+  recordedById String   @map("recorded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User     @relation("StudentAttendance", fields: [userId], references: [id], onDelete: Cascade)
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  recordedBy   User     @relation("FacultyAttendanceMarker", fields: [recordedById], references: [id])
+
+  @@unique([userId, courseId, sessionDate])
+  @@index([courseId, sessionDate, present])
+  @@index([userId, sessionDate])
+  @@map("attendance_records")
+}
+
+model TestResult {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  courseId     String   @map("course_id")
+  testCode     String   @map("test_code") @db.VarChar(40)
+  title        String   @db.VarChar(140)
+  scorePercent Float    @map("score_percent")
+  testDate     DateTime @map("test_date") @db.Date
+  recordedById String   @map("recorded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User     @relation("StudentTestResult", fields: [userId], references: [id], onDelete: Cascade)
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  recordedBy   User     @relation("FacultyTestMarker", fields: [recordedById], references: [id])
+
+  @@unique([userId, courseId, testCode])
+  @@index([courseId, testDate])
+  @@index([userId, testDate])
+  @@map("test_results")
+}
+
+model ClubActivity {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  clubName     String   @map("club_name") @db.VarChar(100)
+  activityDate DateTime @map("activity_date") @db.Date
+  verified     Boolean  @default(false)
+  verifiedById String?  @map("verified_by_id")
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User     @relation("StudentClubActivity", fields: [userId], references: [id], onDelete: Cascade)
+  verifiedBy   User?    @relation("FacultyClubVerifier", fields: [verifiedById], references: [id])
+
+  @@unique([userId, clubName, activityDate])
+  @@index([userId, activityDate, verified])
+  @@map("club_activities")
+}
+
+model CodingSubmission {
+  id                String         @id @default(cuid())
+  userId            String         @map("user_id")
+  platform          CodingPlatform
+  externalProblemId String         @map("external_problem_id") @db.VarChar(120)
+  problemTitle      String         @map("problem_title") @db.VarChar(180)
+  difficulty        Difficulty
+  submissionUrl     String?        @map("submission_url") @db.VarChar(500)
+  verified          Boolean        @default(false)
+  submittedAt       DateTime       @default(now()) @map("submitted_at")
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform, externalProblemId])
+  @@index([userId, verified, submittedAt])
+  @@map("coding_submissions")
+}
+
+model Question {
+  id                 String           @id @default(cuid())
+  topicId            String           @map("topic_id")
+  difficulty         Difficulty       @default(MEDIUM)
+  language           QuestionLanguage @default(en)
+  prompt             String           @db.Text
+  optionsJson        Json             @map("options_json")
+  correctOptionIndex Int              @map("correct_option_index")
+  explanation        String           @db.Text
+  status             QuestionStatus   @default(DRAFT)
+  source             QuestionSource   @default(MANUAL)
+  createdById        String?          @map("created_by_id")
+  reviewedById       String?          @map("reviewed_by_id")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  topic              Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  createdBy          User?            @relation("QuestionCreator", fields: [createdById], references: [id])
+  reviewedBy         User?            @relation("QuestionReviewer", fields: [reviewedById], references: [id])
+  quizAnswers        QuizAnswer[]
+
+  @@index([topicId, status, language, difficulty])
+  @@map("questions")
+}
+
+model QuizAttempt {
+  id            String       @id @default(cuid())
+  userId        String       @map("user_id")
+  courseId      String       @map("course_id")
+  quizDate      DateTime     @map("quiz_date") @db.Date
+  questionCount Int          @map("question_count")
+  correctCount  Int          @default(0) @map("correct_count")
+  startedAt     DateTime     @default(now()) @map("started_at")
+  completedAt   DateTime?    @map("completed_at")
+  flaggedReason String?      @map("flagged_reason") @db.VarChar(200)
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  answers       QuizAnswer[]
+
+  @@unique([userId, quizDate])
+  @@index([quizDate, courseId])
+  @@map("quiz_attempts")
+}
+
+model QuizAnswer {
+  id                 String      @id @default(cuid())
+  attemptId          String      @map("attempt_id")
+  questionId         String      @map("question_id")
+  userId             String      @map("user_id")
+  selectedIndex      Int         @map("selected_index")
+  isCorrect          Boolean     @map("is_correct")
+  responseTimeMs     Int         @map("response_time_ms")
+  copyPasteDetected  Boolean     @default(false) @map("copy_paste_detected")
+  answeredAt         DateTime    @default(now()) @map("answered_at")
+  attempt            QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question           Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([questionId, isCorrect])
+  @@index([userId, answeredAt])
+  @@map("quiz_answers")
+}
+
+model XpRule {
+  key             String    @id @db.VarChar(64)
+  label           String    @db.VarChar(120)
+  amount          Int
+  formula         String?   @db.VarChar(160)
+  dailyCap        Int?      @map("daily_cap")
+  perSourceUnique Boolean   @default(true) @map("per_source_unique")
+  enabled         Boolean   @default(true)
+  updatedById     String?   @map("updated_by")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  updatedBy       User?     @relation("AdminXpRuleUpdater", fields: [updatedById], references: [id])
+  xpEvents        XpEvent[]
+
+  @@map("xp_rules")
+}
+
+model XpEvent {
+  id         String        @id @default(cuid())
+  userId     String        @map("user_id")
+  ruleKey    String        @map("rule_key") @db.VarChar(64)
+  sourceType String        @map("source_type") @db.VarChar(64)
+  sourceId   String        @map("source_id") @db.VarChar(120)
+  amount     Int
+  status     XpEventStatus @default(ACTIVE)
+  voidReason String?       @map("void_reason") @db.Text
+  voidedById String?       @map("voided_by")
+  voidedAt   DateTime?     @map("voided_at")
+  metadata   Json?
+  createdAt  DateTime      @default(now()) @map("created_at")
+  user       User          @relation("StudentXpEvents", fields: [userId], references: [id], onDelete: Cascade)
+  rule       XpRule        @relation(fields: [ruleKey], references: [key])
+  voidedBy   User?         @relation("FacultyXpVoider", fields: [voidedById], references: [id])
+
+  @@unique([userId, ruleKey, sourceType, sourceId])
+  @@index([userId, status, createdAt])
+  @@index([userId, ruleKey, status, createdAt])
+  @@index([status, createdAt, userId])
+  @@index([ruleKey, createdAt])
+  @@map("xp_events")
+}
+
+model Streak {
+  id                   String    @id @default(cuid())
+  userId               String    @unique @map("user_id")
+  currentStreak        Int       @default(0) @map("current_streak")
+  longestStreak        Int       @default(0) @map("longest_streak")
+  lastQualifiedDate    DateTime? @map("last_qualified_date") @db.Date
+  bonusAwardedAtStreak Int       @default(0) @map("bonus_awarded_at_streak")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([currentStreak(sort: Desc)])
+  @@map("streaks")
+}
+
+model FreezeToken {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  grantedReason String    @map("granted_reason") @db.VarChar(120)
+  usedForDate   DateTime? @map("used_for_date") @db.Date
+  usedAt        DateTime? @map("used_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@map("freeze_tokens")
+}
+
+model Badge {
+  id           String        @id @default(cuid())
+  code         String        @unique @db.VarChar(64)
+  name         String        @db.VarChar(100)
+  description  String        @db.Text
+  category     BadgeCategory
+  criteriaJson Json          @map("criteria_json")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  userBadges   UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  badgeId   String   @map("badge_id")
+  awardedAt DateTime @default(now()) @map("awarded_at")
+  metadata  Json?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@index([userId, awardedAt])
+  @@map("user_badges")
+}
+
+model Quest {
+  id            String          @id @default(cuid())
+  code          String          @unique @db.VarChar(64)
+  courseId      String          @map("course_id")
+  topicId       String?         @map("topic_id")
+  title         String          @db.VarChar(140)
+  description   String          @db.Text
+  targetCount   Int             @map("target_count")
+  rewardXp      Int             @map("reward_xp")
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  course        Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic         Topic?          @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  questProgress QuestProgress[]
+
+  @@index([courseId, active])
+  @@map("quests")
+}
+
+model QuestProgress {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  questId      String    @map("quest_id")
+  currentCount Int       @default(0) @map("current_count")
+  completed    Boolean   @default(false)
+  completedAt  DateTime? @map("completed_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest        Quest     @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questId])
+  @@index([userId, completed])
+  @@map("quest_progress")
+}
+
+model League {
+  id            String             @id @default(cuid())
+  weekStart     DateTime           @map("week_start") @db.Date
+  weekEnd       DateTime           @map("week_end") @db.Date
+  tier          Int
+  zoneName      String             @map("zone_name") @db.VarChar(80)
+  bracketNumber Int                @map("bracket_number")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  memberships   LeagueMembership[]
+
+  @@unique([weekStart, tier, bracketNumber])
+  @@index([weekStart, tier])
+  @@map("leagues")
+}
+
+model LeagueMembership {
+  id       String          @id @default(cuid())
+  leagueId String          @map("league_id")
+  userId   String          @map("user_id")
+  weeklyXp Int             @default(0) @map("weekly_xp")
+  rank     Int?
+  movement LeagueMovement?
+  joinedAt DateTime        @default(now()) @map("joined_at")
+  league   League          @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([leagueId, userId])
+  @@index([leagueId, weeklyXp(sort: Desc)])
+  @@index([userId, joinedAt])
+  @@map("league_memberships")
+}
+
+model Battle {
+  id          String             @id @default(cuid())
+  title       String             @db.VarChar(140)
+  battleType  BattleType         @map("battle_type")
+  status      BattleStatus       @default(SCHEDULED)
+  startsAt    DateTime           @map("starts_at")
+  endsAt      DateTime           @map("ends_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  teams       BattleTeam[]
+  submissions BattleSubmission[]
+
+  @@index([status, startsAt, endsAt])
+  @@map("battles")
+}
+
+model BattleTeam {
+  id              String             @id @default(cuid())
+  battleId        String             @map("battle_id")
+  teamKey         String             @map("team_key") @db.VarChar(64)
+  teamName        String             @map("team_name") @db.VarChar(120)
+  sectionId       String?            @map("section_id")
+  campusId        String?            @map("campus_id")
+  totalXp         Int                @default(0) @map("total_xp")
+  submissionCount Int                @default(0) @map("submission_count")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  battle          Battle             @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  section         Section?           @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  campus          Campus?            @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  submissions     BattleSubmission[]
+
+  @@unique([battleId, teamKey])
+  @@index([battleId, totalXp(sort: Desc)])
+  @@map("battle_teams")
+}
+
+model BattleSubmission {
+  id           String     @id @default(cuid())
+  battleId     String     @map("battle_id")
+  battleTeamId String     @map("battle_team_id")
+  userId       String     @map("user_id")
+  sourceType   String     @map("source_type") @db.VarChar(64)
+  sourceId     String     @map("source_id") @db.VarChar(120)
+  xpAwarded    Int        @map("xp_awarded")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  battle       Battle     @relation(fields: [battleId], references: [id], onDelete: Cascade)
+  battleTeam   BattleTeam @relation(fields: [battleTeamId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, userId, sourceType, sourceId])
+  @@index([battleId, battleTeamId, createdAt])
+  @@map("battle_submissions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  action     String   @db.VarChar(80)
+  entityType String   @map("entity_type") @db.VarChar(64)
+  entityId   String   @map("entity_id") @db.VarChar(120)
+  reason     String?  @db.Text
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  type      String    @db.VarChar(64)
+  title     String    @db.VarChar(140)
+  body      String    @db.Text
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
 }
