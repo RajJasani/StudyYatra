@@ -589,6 +589,61 @@ export function createTestPrisma() {
       findMany: async () => [],
       createMany: async () => ({ count: 0 }),
     },
+    codingProfile: {
+      findUnique: async () => null,
+      upsert: async ({ create }: { create: Record<string, unknown> }) => ({
+        id: "cp-default",
+        verifiedAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...create,
+      }),
+      update: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "cp-default",
+        ...data,
+      }),
+    },
+    codingSubmission: {
+      findUnique: async () => null,
+      findMany: async () => [],
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "cs-default",
+        submittedAt: new Date(),
+        ...data,
+      }),
+      update: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "cs-default",
+        ...data,
+      }),
+    },
+    codeAnswerSubmission: {
+      findMany: async () => [],
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "ca-default",
+        createdAt: new Date(),
+        ...data,
+      }),
+    },
+    integrityFlag: {
+      findFirst: async () => null,
+      findMany: async () => [],
+      create: async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "if-default",
+        status: "OPEN",
+        createdAt: new Date(),
+        ...data,
+      }),
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Record<string, unknown>;
+      }) => ({
+        id: where.id,
+        ...data,
+      }),
+    },
   };
 
   const prisma = {

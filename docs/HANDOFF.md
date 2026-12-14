@@ -32,6 +32,12 @@
   - Implemented [`BattleService`](../apps/api/src/services/battleService.ts), routes ([`battles.ts`](../apps/api/src/routes/battles.ts)), and minute-level BullMQ lifecycle sync (`SYNC_BATTLES` in [`engagementWorker.ts`](../apps/api/src/workers/engagementWorker.ts)) supporting section/campus battle creation, normalized `perParticipantAvg` scoring, exact deadline locking, anonymized MVP podiums, and post-battle `BATTLE_BONUS` XP via `@studyyatra/xp-engine`.
   - Extended [`RealtimeHub`](../apps/api/src/services/realtimeHub.ts) with `battle:<id>` Socket.IO rooms (`battle:update` / `battle:closed`) and built [`TrainRaceTrack.tsx`](../apps/web/src/components/TrainRaceTrack.tsx), [`/battles`](../apps/web/src/app/battles/page.tsx), [`/battles/[id]`](../apps/web/src/app/battles/[id]/page.tsx), and [`/faculty/battles`](../apps/web/src/app/faculty/battles/page.tsx).
   - Added tests in [`battles.test.ts`](../apps/api/src/services/battles.test.ts) and [`TrainRaceTrack.test.tsx`](../apps/web/src/components/TrainRaceTrack.test.tsx) proving 300-user simulated burst with slow DB (<2s scoreboard latency, 0 lost submissions), 10x concurrent duplicate idempotency, normalized ranking fairness, and exact-deadline closing.
+- **Anti-Gaming Defences, Coding Bio Proof, Audit Console & Cheat Simulations (`DEC-012`):**
+  - Updated Prisma schema + migration [`20261214170000_anti_gaming_integrity`](../apps/api/prisma/migrations/20261214170000_anti_gaming_integrity/migration.sql) adding `CodingProfile`, `CodeAnswerSubmission`, and `IntegrityFlag`.
+  - Implemented [`AntiGamingService`](../apps/api/src/services/antiGamingService.ts): Redis user/IP/device quiz rate limiting (`429`), `< 2000ms` fast-response flagging, normalized alpha-tokenized 3-gram code/text copy-paste detector (`>= 80%`), wrong-answer collusion cluster detector, 14-day/cohort z-score XP spike scanner, and admin resolution workflow.
+  - Implemented [`CodingVerificationService`](../apps/api/src/services/codingVerificationService.ts) with real LeetCode/Codeforces/GitHub bio-token ownership proof, solved-problem checks, duplicate & 10/day cap enforcement, and faculty-verified manual approval fallback on API outage.
+  - Extended [`XpLedgerService`](../apps/api/src/services/xpLedgerService.ts) with `getStudentXpHistory` and neutral `XP_ADJUSTMENT_NOTICE` student alerts upon `voidXpEvent`, added API routes in [`integrity.ts`](../apps/api/src/routes/integrity.ts), and built [`/admin/integrity`](../apps/web/src/app/admin/integrity/page.tsx).
+  - Created [`/scripts/cheat-simulations/index.ts`](../scripts/cheat-simulations/index.ts) (`pnpm cheat-simulations`), generated [`/docs/test-report/anti-gaming.md`](./test-report/anti-gaming.md), and added tests in [`antiGaming.test.ts`](../apps/api/src/services/antiGaming.test.ts).
 
 ## Decisions
 
@@ -40,13 +46,14 @@
 - **Streaks, Badges & Notifications (`DEC-009`):** Documented timezone rollover, `FreezeToken.used_for_date` reconciliation, `P2002` concurrency badge safety, and 1/day nudge capping in [`/docs/DECISIONS.md`](./DECISIONS.md).
 - **Railway Zones & Real-Time Leaderboards (`DEC-010`):** Documented 20-student zone partitioning, `processed_at` resumable Monday rollover, Redis sorted-set windows, strict anonymous sanitizer & PDF/CSV exports, and 500 ms throttled Socket.IO adapter in [`/docs/DECISIONS.md`](./DECISIONS.md).
 - **Station vs Station Team Battles (`DEC-011`):** Documented Redis stream burst ingestion, batched Postgres persistence, `perParticipantAvg` normalization, and exact deadline finalization in [`/docs/DECISIONS.md`](./DECISIONS.md).
+- **Anti-Gaming & Integrity Audit (`DEC-012`):** Documented multi-dimension quiz limits, AST-token similarity, cluster/z-score detectors, bio-token coding verification, and neutral override notices in [`/docs/DECISIONS.md`](./DECISIONS.md).
 
 ## Open issues
 
-- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so live multi-replica Redis Stream / `@socket.io/redis-adapter` pub/sub and `prisma migrate deploy` / `prisma db seed` against Postgres remain unverified locally (verified offline via `prisma validate`, `prisma migrate diff`, slow-DB 300-user burst simulation, Next.js build, and Playwright E2E).
-- Remaining core features from `PROJECT_BRIEF.md` not yet built: student Rail Pass profile & XP history page (`/profile`), Faculty dashboard (class engagement, struggling topics, 5+-day silent students), Anti-gaming copy-paste/XP-spike audit tooling & faculty override UI, and load/pilot/testing report deliverables (`100/300/500` concurrent users + Game Design Document).
+- Local machine does not have Docker Desktop, PostgreSQL, or Redis installed, so live external Postgres/Redis execution remains unverified locally (verified via `prisma validate`, `prisma migrate diff`, unit/integration suites, Next.js build, and Playwright E2E).
+- Remaining core features from `PROJECT_BRIEF.md` not yet built: student Rail Pass profile & XP history page (`/profile`), Faculty Dashboard (class engagement, struggling topics, 5+-day silent students), and final deliverables (load test results at `100/300/500` concurrent users, 2-week pilot report, Game Design Document <= 3 pages).
 
 ## Next step
 
 1. Implement Student Rail Pass XP history profile (`/profile`) and Faculty Dashboard (class engagement, struggling topics, 5+-day silent students).
-2. Implement Anti-gaming detection/XP-spike admin audit + faculty override voiding UI, load test harness (`100/300/500` concurrent users), and required testing/design deliverables.
+2. Run load test benchmarks (`100/300/500` concurrent users) and author the remaining deliverables (Game Design Document, Test/Pilot/Load Reports).

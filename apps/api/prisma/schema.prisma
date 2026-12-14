@@ -166,8 +166,11 @@ model User {
   questProgress       QuestProgress[]
   leagueMemberships   LeagueMembership[]
   battleSubmissions   BattleSubmission[]
-  auditLogs           AuditLog[]         @relation("AuditActor")
-  notifications       Notification[]
+  auditLogs             AuditLog[]             @relation("AuditActor")
+  notifications         Notification[]
+  codingProfiles        CodingProfile[]
+  integrityFlags        IntegrityFlag[]
+  codeAnswerSubmissions CodeAnswerSubmission[]
 
   @@index([sectionId, role])
   @@index([campusId, role])
@@ -719,4 +722,60 @@ model AuthToken {
 
   @@index([userId, type, expiresAt])
   @@map("auth_tokens")
+}
+
+model CodingProfile {
+  id                String         @id @default(cuid())
+  userId            String         @map("user_id")
+  platform          CodingPlatform
+  handle            String         @db.VarChar(120)
+  verificationToken String         @map("verification_token") @db.VarChar(80)
+  verifiedAt        DateTime?      @map("verified_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@unique([platform, handle])
+  @@map("coding_profiles")
+}
+
+model CodeAnswerSubmission {
+  id                String   @id @default(cuid())
+  userId            String   @map("user_id")
+  questionKey       String   @map("question_key") @db.VarChar(120)
+  rawText           String   @map("raw_text") @db.Text
+  similarityFlagged Boolean  @default(false) @map("similarity_flagged")
+  createdAt         DateTime @default(now()) @map("created_at")
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([questionKey, createdAt])
+  @@index([userId, questionKey])
+  @@map("code_answer_submissions")
+}
+
+model IntegrityFlag {
+  id                 String    @id @default(cuid())
+  flagType           String    @map("flag_type") @db.VarChar(64)
+  severity           String    @default("MEDIUM") @db.VarChar(16)
+  status             String    @default("OPEN") @db.VarChar(24)
+  userId             String?   @map("user_id")
+  relatedUserIdsJson Json?     @map("related_user_ids_json")
+  targetEntityType   String    @map("target_entity_type") @db.VarChar(64)
+  targetEntityId     String    @map("target_entity_id") @db.VarChar(120)
+  similarityScore    Float?    @map("similarity_score")
+  zScore             Float?    @map("z_score")
+  localDateKey       String?   @map("local_date_key") @db.VarChar(10)
+  summary            String    @db.Text
+  evidenceJson       Json?     @map("evidence_json")
+  reviewedById       String?   @map("reviewed_by_id")
+  resolutionNote     String?   @map("resolution_note") @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at")
+  resolvedAt         DateTime? @map("resolved_at")
+  user               User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([flagType, status, createdAt])
+  @@index([userId, flagType, localDateKey])
+  @@map("integrity_flags")
 }

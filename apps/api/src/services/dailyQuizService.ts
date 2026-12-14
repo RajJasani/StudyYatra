@@ -396,7 +396,7 @@ export class DailyQuizService {
     if (params.copyPasteDetected && !antiGamingFlags.includes("COPY_PASTE")) {
       antiGamingFlags.push("COPY_PASTE");
     }
-    if (params.responseTimeMs < 1500 && !antiGamingFlags.includes("FAST_RESPONSE")) {
+    if (params.responseTimeMs < 2000 && !antiGamingFlags.includes("FAST_RESPONSE")) {
       antiGamingFlags.push("FAST_RESPONSE");
     }
 

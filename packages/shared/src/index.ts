@@ -582,3 +582,44 @@ export interface BattleScoreboardView {
   problems: SanitizedBattleProblem[];
   viewerTeamKey: string | null;
 }
+
+export const CodingPlatformSchema = z.enum(["LEETCODE", "CODEFORCES", "GITHUB"]);
+export type CodingPlatformValue = z.infer<typeof CodingPlatformSchema>;
+
+export const RequestCodingTokenSchema = z.object({
+  platform: CodingPlatformSchema,
+  handle: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .regex(/^[a-zA-Z0-9._-]+$/, "Handle may only contain letters, digits, ., _, -"),
+});
+
+export const VerifyCodingProfileSchema = z.object({
+  platform: CodingPlatformSchema,
+});
+
+export const SubmitCodingSolveSchema = z.object({
+  platform: CodingPlatformSchema,
+  externalProblemId: z.string().trim().min(1).max(120),
+  problemTitle: z.string().trim().min(2).max(180),
+  difficulty: DifficultySchema,
+  submissionUrl: z.string().url().max(500).optional(),
+  codeSnippet: z.string().max(12_000).optional(),
+  topicId: z.string().min(1).optional(),
+});
+
+export const SubmitCodeAnswerSchema = z.object({
+  questionKey: z.string().trim().min(1).max(120),
+  rawText: z.string().trim().min(5).max(12_000),
+});
+
+export const VoidXpEventSchema = z.object({
+  voidReason: z.string().trim().min(3).max(400),
+});
+
+export const ResolveIntegrityFlagSchema = z.object({
+  status: z.enum(["REVIEWED", "DISMISSED", "VOIDED"]),
+  resolutionNote: z.string().trim().min(3).max(400),
+});

@@ -18,6 +18,7 @@
     "typecheck": "pnpm build:packages && pnpm -r --if-present typecheck",
     "build": "pnpm -r --if-present build",
     "format": "prettier --write .",
+    "cheat-simulations": "pnpm --filter @studyyatra/api exec tsx ../../scripts/cheat-simulations/index.ts",
     "prepare": "husky"
   },
   "devDependencies": {

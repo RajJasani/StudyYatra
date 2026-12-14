@@ -58,8 +58,17 @@ function isUniqueConstraintError(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
+export type OnXpVoidedHook = (event: {
+  id: string;
+  userId: string;
+  ruleKey: string;
+  amount: number;
+  voidReason: string;
+}) => Promise<void>;
+
 export class XpLedgerService {
   private postAwardHook?: OnXpAwardedHook;
+  private postVoidHook?: OnXpVoidedHook;
 
   constructor(
     private readonly prisma: PrismaClient,
@@ -69,6 +78,10 @@ export class XpLedgerService {
 
   public setOnXpAwarded(hook: OnXpAwardedHook): void {
     this.postAwardHook = hook;
+  }
+
+  public setOnXpVoided(hook: OnXpVoidedHook): void {
+    this.postVoidHook = hook;
   }
 
   public async awardXpForEvent(input: AwardXpRequest): Promise<AwardResult> {
@@ -185,10 +198,18 @@ export class XpLedgerService {
       throw new ValidationError("Void reason must be at least 3 characters");
     }
 
+    let voidedRecord: {
+      id: string;
+      userId: string;
+      ruleKey: string;
+      amount: number;
+      voidReason: string;
+    } | null = null;
+
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.xpEvent.findUnique({
         where: { id: params.eventId },
-        select: { id: true, status: true, userId: true, amount: true },
+        select: { id: true, status: true, userId: true, ruleKey: true, amount: true },
       });
 
       if (!existing) {
@@ -199,11 +220,12 @@ export class XpLedgerService {
         throw new ValidationError(`XP event '${params.eventId}' is already voided`);
       }
 
+      const trimmedReason = params.voidReason.trim();
       await tx.xpEvent.update({
         where: { id: params.eventId },
         data: {
           status: "VOIDED",
-          voidReason: params.voidReason.trim(),
+          voidReason: trimmedReason,
           voidedById: params.voidedById,
           voidedAt: new Date(),
         },
@@ -215,14 +237,26 @@ export class XpLedgerService {
           action: "XP_EVENT_VOIDED",
           entityType: "XpEvent",
           entityId: params.eventId,
-          reason: params.voidReason.trim(),
+          reason: trimmedReason,
           metadata: {
             studentId: existing.userId,
             voidedAmount: existing.amount,
           },
         },
       });
+
+      voidedRecord = {
+        id: existing.id,
+        userId: existing.userId,
+        ruleKey: existing.ruleKey,
+        amount: existing.amount,
+        voidReason: trimmedReason,
+      };
     });
+
+    if (voidedRecord && this.postVoidHook) {
+      await this.postVoidHook(voidedRecord);
+    }
   }
 
   public async getActiveXpTotal(userId: string): Promise<number> {
@@ -263,6 +297,37 @@ export class XpLedgerService {
       totalXp,
       ticketClass: getTicketClassForKm(totalXp, this.levelCurve),
       activeEventCount,
+    };
+  }
+
+  public async getStudentXpHistory(userId: string) {
+    const [summary, events] = await Promise.all([
+      this.getStudentXpSummary(userId),
+      this.prisma.xpEvent.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        select: {
+          id: true,
+          ruleKey: true,
+          sourceType: true,
+          sourceId: true,
+          amount: true,
+          status: true,
+          voidReason: true,
+          voidedAt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    return {
+      summary,
+      events: events.map((e) => ({
+        ...e,
+        voidedAt: e.voidedAt?.toISOString() ?? null,
+        createdAt: e.createdAt.toISOString(),
+      })),
     };
   }
 }

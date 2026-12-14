@@ -132,6 +132,12 @@ export function StationLobbyShell(): JSX.Element {
                         >
                           Battle Studio
                         </Link>
+                        <Link
+                          href="/admin/integrity"
+                          className="sy-ticket-btn bg-sy-ink px-3 py-1.5 font-display text-xs font-extrabold text-sy-cream"
+                        >
+                          Integrity Audit
+                        </Link>
                       </>
                     ) : null}
                     <button

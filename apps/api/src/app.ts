@@ -19,9 +19,11 @@ import { registerAuthRoutes } from "./routes/auth.js";
 import { registerBattleRoutes } from "./routes/battles.js";
 import { registerEngagementRoutes } from "./routes/engagement.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { registerIntegrityRoutes } from "./routes/integrity.js";
 import { registerLeaderboardRoutes } from "./routes/leaderboards.js";
 import { registerProtectedRoutes } from "./routes/protected.js";
 import { registerQuizRoutes } from "./routes/quiz.js";
+import { AntiGamingService } from "./services/antiGamingService.js";
 import { AuthService } from "./services/authService.js";
 import { BadgeEngine } from "./services/badgeEngine.js";
 import {
@@ -30,6 +32,11 @@ import {
   RedisBattleStreamBackend,
 } from "./services/battleIngestionQueue.js";
 import { BattleService } from "./services/battleService.js";
+import {
+  CodingVerificationService,
+  HttpCodingPlatformClient,
+  type CodingPlatformClient,
+} from "./services/codingVerificationService.js";
 import { DailyQuizService } from "./services/dailyQuizService.js";
 import {
   LeaderboardService,
@@ -68,6 +75,7 @@ export interface BuildAppOptions {
   redisCache?: RedisCacheClient;
   redisClient?: Redis;
   questionGenEnqueuer?: QuestionGenEnqueuer;
+  codingPlatformClient?: CodingPlatformClient;
   mailer?: Mailer;
   enableLogger?: boolean;
 }
@@ -81,6 +89,9 @@ export interface AppServices {
   realtimeHub: RealtimeHub;
   battleService: BattleService;
   battleBatchWorker: BattleBatchIngestionWorker;
+  antiGaming: AntiGamingService;
+  codingVerification: CodingVerificationService;
+  xpLedger: XpLedgerService;
 }
 
 class MemorySortedSetFallback implements LeaderboardRedisStore {
@@ -181,6 +192,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     redisCache,
     redisClient,
     questionGenEnqueuer,
+    codingPlatformClient,
     mailer,
     enableLogger = true,
   } = options;
@@ -302,6 +314,15 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   );
   battleBatchWorker.start(150);
 
+  const antiGaming = new AntiGamingService(prisma, rateLimiter, enableLogger ? app.log : undefined);
+  const codingVerification = new CodingVerificationService(
+    prisma,
+    codingPlatformClient ?? new HttpCodingPlatformClient(),
+    xpLedger,
+    antiGaming,
+    enableLogger ? app.log : undefined,
+  );
+
   xpLedger.setOnXpAwarded(async (xpEvent) => {
     await streakService.recordQualifyingAction({
       userId: xpEvent.userId,
@@ -317,6 +338,15 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     realtimeHub.scheduleLeaderboardBroadcast(dirtyRooms);
   });
 
+  xpLedger.setOnXpVoided(async (voided) => {
+    await notificationService.dispatchNotification({
+      userId: voided.userId,
+      type: "XP_ADJUSTMENT_NOTICE",
+      title: "Route Adjustment Recorded",
+      body: `A faculty review adjusted entry (${voided.ruleKey}, ${voided.amount} km). Note: ${voided.voidReason}. Your other verified kilometres and official academic grades remain unchanged.`,
+    });
+  });
+
   const questionBank = new QuestionBankService(prisma);
   const dailyQuiz = new DailyQuizService(prisma, xpLedger, env.CURRENT_SYLLABUS_WEEK);
 
@@ -329,6 +359,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     realtimeHub,
     battleService,
     battleBatchWorker,
+    antiGaming,
+    codingVerification,
+    xpLedger,
   } satisfies AppServices);
 
   app.addHook("onClose", async () => {
@@ -367,6 +400,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     prisma,
     questionBank,
     dailyQuiz,
+    antiGaming,
     ...(questionGenEnqueuer ? { questionGenEnqueuer } : {}),
   });
   await registerEngagementRoutes(app, {
@@ -384,6 +418,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     prisma,
     battleService,
     rulesService,
+  });
+  await registerIntegrityRoutes(app, {
+    xpLedger,
+    antiGaming,
+    codingVerification,
   });
 
   return app;
