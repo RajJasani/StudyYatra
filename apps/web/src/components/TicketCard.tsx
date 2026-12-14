@@ -32,12 +32,12 @@ export function TicketCard({
       className={`relative overflow-hidden rounded-2xl border-[2.5px] border-sy-ink bg-white shadow-ticket ${className}`}
     >
       <header
-        className={`flex items-center justify-between border-b-[2.5px] border-sy-ink px-5 py-3 ${HEADER_TONE_CLASS[tone]}`}
+        className={`flex items-center justify-between gap-2 border-b-[2.5px] border-sy-ink px-4 py-3 ${HEADER_TONE_CLASS[tone]}`}
       >
-        <span className="font-display text-sm font-extrabold uppercase tracking-wider">
+        <span className="min-w-0 font-display text-xs font-extrabold uppercase tracking-wider sm:text-sm">
           {routeLabel}
         </span>
-        <span className="rounded-full border-2 border-sy-ink bg-sy-cream px-3 py-0.5 font-display text-xs font-extrabold text-sy-ink tabular-nums">
+        <span className="shrink-0 whitespace-nowrap rounded-full border-2 border-sy-ink bg-sy-cream px-2.5 py-0.5 font-display text-[11px] font-extrabold text-sy-ink tabular-nums sm:text-xs">
           {stationCode}
         </span>
       </header>

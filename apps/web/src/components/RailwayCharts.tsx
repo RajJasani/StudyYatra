@@ -13,25 +13,25 @@ const HEAT_STYLE: Record<
 > = {
   STRUGGLING: {
     badgeBg: "bg-sy-hibiscus text-white",
-    cardBg: "bg-sy-hibiscus/15",
+    cardBg: "bg-[#FFE9EF]",
     label: "Struggling (<55%)",
     shortTag: "Red Signal",
   },
   CAUTION: {
     badgeBg: "bg-sy-saffron text-sy-ink",
-    cardBg: "bg-sy-saffron/20",
+    cardBg: "bg-[#FFF1DB]",
     label: "Needs Practice (55-74%)",
     shortTag: "Caution",
   },
   STEADY: {
     badgeBg: "bg-sy-mango text-sy-ink",
-    cardBg: "bg-sy-mango/25",
+    cardBg: "bg-[#FFF9DB]",
     label: "Steady (75-84%)",
     shortTag: "Steady",
   },
   SMOOTH: {
     badgeBg: "bg-sy-teal text-white",
-    cardBg: "bg-sy-teal/15",
+    cardBg: "bg-[#E6F8F9]",
     label: "Smooth (>=85%)",
     shortTag: "Clear",
   },

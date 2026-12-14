@@ -435,7 +435,7 @@ export default function FacultyDashboardPage(): JSX.Element {
               <div className="grid gap-6 lg:grid-cols-2">
                 <form onSubmit={(e) => void handleVoidXp(e)} className="space-y-3">
                   <label className="block">
-                    <span className="font-display text-xs font-extrabold uppercase text-sy-ink">
+                    <span className="block font-display text-xs font-extrabold uppercase text-sy-ink">
                       Select or Paste XP Event ID (Own Sections Only)
                     </span>
                     <input
@@ -443,11 +443,11 @@ export default function FacultyDashboardPage(): JSX.Element {
                       value={voidEventId}
                       onChange={(e) => setVoidEventId(e.target.value)}
                       placeholder="Select a row from right or paste ID..."
-                      className="sy-input mt-1 bg-white"
+                      className="sy-input mt-1 block w-full bg-white"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-display text-xs font-extrabold uppercase text-sy-ink">
+                    <span className="block font-display text-xs font-extrabold uppercase text-sy-ink">
                       Logged Reason (Required for AuditLog &amp; Student Notice)
                     </span>
                     <textarea
@@ -456,7 +456,7 @@ export default function FacultyDashboardPage(): JSX.Element {
                       value={voidReason}
                       onChange={(e) => setVoidReason(e.target.value)}
                       placeholder="Duplicate claim or verified collusion during lab session."
-                      className="sy-input mt-1 bg-white"
+                      className="sy-input mt-1 block w-full bg-white"
                     />
                   </label>
                   <button

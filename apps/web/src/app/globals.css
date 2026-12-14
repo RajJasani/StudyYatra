@@ -41,3 +41,24 @@ body {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0px #1d2b53;
 }
+
+.sy-input {
+  display: block;
+  width: 100%;
+  border: 2.5px solid #1d2b53;
+  border-radius: 12px;
+  background-color: #ffffff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d2b53;
+}
+
+.sy-input::placeholder {
+  color: rgba(29, 43, 83, 0.45);
+}
+
+.sy-input:focus {
+  outline: 2px solid #0fa3b1;
+  outline-offset: 1px;
+}
